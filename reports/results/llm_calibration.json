@@ -1,0 +1,52 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "k": 4,
+  "utility": "f1_full",
+  "threshold": 0.8595999999999999,
+  "n": 112,
+  "tune": {
+    "caught_not_backed": 0.892,
+    "false_alarm_on_backed": 0.103,
+    "n_backed": 29,
+    "n_not_backed": 37,
+    "threshold_only": {
+      "threshold": 0.8595999999999999,
+      "tp": 33,
+      "fp": 3,
+      "fn": 4,
+      "tn": 26,
+      "fp_rate": 0.10344827586206896,
+      "fn_rate": 0.10810810810810811,
+      "precision": 0.9166666666666666,
+      "recall": 0.8918918918918919,
+      "f1": 0.9041095890410958
+    }
+  },
+  "test": {
+    "caught_not_backed": 0.846,
+    "false_alarm_on_backed": 0.15,
+    "n_backed": 20,
+    "n_not_backed": 26,
+    "threshold_only": {
+      "threshold": 0.8595999999999999,
+      "tp": 22,
+      "fp": 3,
+      "fn": 4,
+      "tn": 17,
+      "fp_rate": 0.15,
+      "fn_rate": 0.15384615384615385,
+      "precision": 0.88,
+      "recall": 0.8461538461538461,
+      "f1": 0.8627450980392157
+    }
+  },
+  "refusal_rate": {
+    "no_doc": 0.64,
+    "normal": 0.02,
+    "out_of_scope": 0.5
+  },
+  "auc_without_refusals": {
+    "f1_full": 0.719,
+    "sim_full": 0.666
+  }
+}

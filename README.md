@@ -14,7 +14,10 @@ alert when no passage carries the answer, and checks whether the displayed citat
 | Citations by rank (top 3) vs real sources | precision 0.37 |
 | Sources with at least 20% of the Shapley contribution | precision 0.95, recall 0.95 |
 
-The full write-up is in `reports/Rapport_Projet7_Attribution_Sources_RAG.pdf` (French) and the commented notebook
+The work follows the five points of the subject: (1) 50 questions with k = 8 passages, (2) an answer measure with
+Leave One Out, Monte Carlo and KernelSHAP, (3) exact Shapley as the reference (rank correlation and generator calls),
+(4) hallucination cases with an alert threshold and its false positives and negatives, (5) cited sources against the
+sources that really contributed. The full write-up is in `reports/Rapport_Projet7_Attribution_Sources_RAG.pdf` (French) and the commented notebook
 `notebooks/rapport_attribution.ipynb`.
 
 ## Install
@@ -43,18 +46,22 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db   # browse the runs
 
 `make all`, `make test`, `make demo` do the same on Linux, macOS or Git Bash.
 
-## Demo: Source Ledger
+## Demo
 
 ```bash
-uvicorn app.server:app --port 8000
+uvicorn app.server:app
 # open http://localhost:8000
 ```
 
-Ask any question or pick one of the six demo cases. The page shows the verdict (grounded, unsupported, stale
-source), the total contribution against the alert line, the answer with each copied sentence tagged with its
-source, whether each citation really mattered, and the contribution ledger: a waterfall from the answer written
-with no passages to the final answer. Method (exact, LOO, Monte Carlo, KernelSHAP) and k can be switched live.
-`#healthy`, `#stale`, `#oos` and the other case ids in the URL open a case directly.
+**Source check** (`/`): ask any question or pick one of the six demo cases. The page shows the verdict
+(supported, outdated source, not supported), the answer with the number of the page each sentence comes from, the
+source support score `v(N) - v(empty)` against the alert line, and a bar chart of each page's Shapley share. Method
+(exact, LOO, Monte Carlo, KernelSHAP) and k can be switched live. `#healthy`, `#stale`, `#oos` and the other case
+ids in the URL open a case directly.
+
+**Support chat** (`/chat`, needs a Groq key, see below): a support conversation where every reply is checked the
+same way. Past conversations stay in the sidebar (saved in the browser) and can be reopened with their checks;
+"New chat" starts a new one without losing the others.
 
 Docker: `docker build -t smartara-attribution . && docker run --rm -p 8000:8000 smartara-attribution`
 
@@ -93,7 +100,33 @@ tests/                      pytest
 .github/workflows/ci.yml    ruff + pytest on every push
 ```
 
-## Optional: a real LLM
+## Support chatbot on a real LLM (Groq)
+
+```bash
+cp .env.example .env              # then put your GROQ_API_KEY in it (optional: GROQ_MODEL)
+uvicorn app.server:app
+# open http://localhost:8000/chat
+```
+
+A multi turn support chatbot (default `openai/gpt-oss-20b`, any Groq chat model works). Each reply arrives after
+one LLM call; then the reply is traced: it is rewritten from every subset of the k retrieved documents (2^k calls,
+16 at k = 4) and each document gets its Shapley share. The conversation so far stays fixed in the prompt, only the
+documents change. Every LLM reply is cached on disk (`data/cache/llm/`), so a coalition is paid for once.
+The Source check page also has a "Groq LLM" option (k capped at 5).
+
+Two changes against the extractive lab, both measured:
+
+* **Utility `f1_full`** (token F1 to the final reply) instead of `sim_full`. The embedding rates "I have no
+  information on Blueprint" close to a real answer about Blueprint (same topic); shared content words do not.
+* **A "not covered" verdict**: the model often says the documents do not cover the question. That honest answer is
+  detected by its phrasing and shown as such, not as a hallucination.
+
+Calibration (`python -m ragattr.experiments.llm_calibration`, 2 calls per instance, k = 4, gpt-oss-120b): normal,
+no-document and out of scope instances, threshold picked on tune. On test, 85% of the replies with no backing
+document are flagged (not covered or alert) for 15% false alarms on backed replies. Results in
+`reports/results/llm_calibration.json`; the server uses that threshold when it was computed for the current model.
+
+## Optional: a real LLM (Ollama, offline script)
 
 ```bash
 ollama pull llama3.2

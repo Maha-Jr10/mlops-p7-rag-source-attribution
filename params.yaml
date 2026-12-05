@@ -27,3 +27,14 @@ attribution:
 detection:
   utility: sim_full          # reference free, usable in production
   correct_threshold: 0.70    # sim to reference below this = wrong answer (ground truth)
+
+llm:                         # real LLM generator (Groq), used by the chatbot and the "Groq LLM" switch
+  model: openai/gpt-oss-20b    # GROQ_MODEL in .env overrides it
+  max_tokens: 600            # includes the model's hidden reasoning tokens
+  reasoning_effort: low      # gpt-oss / qwen reasoning models only (ignored otherwise)
+  max_k: 5                   # exact Shapley = 2^k LLM calls per reply (16 at k=4, 32 at k=5)
+  workers: 4                 # parallel requests when filling the cache
+  match_threshold: 0.75      # answer sentence -> passage sentence cosine to count as "from that passage"
+  utility: f1_full           # token F1 to the final reply (cosine is fooled by "no info on <same topic>")
+  alert_threshold: 0.86      # fallback; the calibrated value is in reports/results/llm_calibration.json
+  calib_k: 4

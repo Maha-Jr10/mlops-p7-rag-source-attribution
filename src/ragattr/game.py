@@ -43,6 +43,8 @@ class AnswerGame:
                 v = token_f1(text, self.reference)
             elif self.utility == "sim_full":
                 v = cosine(self.gen.embedder, text, self.answer(self.full).text)
+            elif self.utility == "f1_full":
+                v = token_f1(text, self.answer(self.full).text)
             else:
                 raise ValueError(self.utility)
             self._values[key] = v

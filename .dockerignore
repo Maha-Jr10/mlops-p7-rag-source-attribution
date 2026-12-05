@@ -8,3 +8,4 @@ models
 notebooks
 reports/figures
 **/__pycache__
+.env

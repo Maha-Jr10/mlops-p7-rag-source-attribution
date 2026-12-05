@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support chat · Smartara</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/chat.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='20' fill='%230D1526'/%3E%3Cpath d='M22 30C22 25.6 25.6 22 30 22H50C54.4 22 58 25.6 58 30C58 34.4 54.4 38 50 38H30C25.6 38 22 41.6 22 46C22 50.4 25.6 54 30 54H50C54.4 54 58 50.4 58 46' stroke='white' stroke-width='5.5' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='22' cy='30' r='5' fill='%23FF5C2E'/%3E%3Ccircle cx='58' cy='46' r='5' fill='%2300C9A7'/%3E%3C/svg%3E">
+</head>
+<body class="chat-page">
+  <header class="top">
+    <button type="button" class="icon-btn" id="hist-toggle" aria-label="Hide conversations" aria-expanded="true" title="Hide conversations"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    <button type="button" class="icon-btn" id="new-mini" aria-label="New chat" title="New chat" hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <a class="logo" href="/chat"><svg viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80" rx="20" fill="#0D1526"/><path d="M22 30C22 25.6 25.6 22 30 22H50C54.4 22 58 25.6 58 30C58 34.4 54.4 38 50 38H30C25.6 38 22 41.6 22 46C22 50.4 25.6 54 30 54H50C54.4 54 58 50.4 58 46" stroke="white" stroke-width="5.5" stroke-linecap="round" fill="none"/><circle cx="22" cy="30" r="5" fill="#FF5C2E"/><circle cx="58" cy="46" r="5" fill="#00C9A7"/></svg><span>Smart<b>ara</b></span></a>
+    <nav class="nav" aria-label="Pages"><a href="/chat" aria-current="page">Support chat</a><a href="/">Source check</a></nav>
+    <div class="settings">
+      <label>Source check
+        <select id="method"><option value="exact">Exact Shapley</option><option value="monte_carlo">Monte Carlo</option><option value="loo">Leave One Out</option><option value="off">Off</option></select></label>
+      <label>Pages
+        <select id="k"><option>3</option><option selected>4</option><option>5</option></select></label>
+    </div>
+  </header>
+
+  <main class="chat-grid">
+    <aside class="history" id="history" aria-label="Saved conversations">
+      <button type="button" class="btn new-chat" id="reset"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>New chat</button>
+      <div id="hist-list"></div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+    <section class="card chat" aria-label="Conversation">
+      <div class="scroll" id="scroll">
+        <div class="welcome" id="welcome">
+          <h1>Hi, how can we help?</h1>
+          <p class="sub">Ask about Smartara's services, pricing, payments, refunds or who owns what. Each reply is checked against the pages it came from.</p>
+          <div class="suggest" id="starters">
+            <button type="button">Who owns the code once the project is finished?</button>
+            <button type="button">Can I get a refund if I cancel my project?</button>
+            <button type="button">What services does Smartara offer?</button>
+            <button type="button">Do you accept payment in Bitcoin?</button>
+          </div>
+        </div>
+        <p id="setup" class="setup" hidden>No Groq key found. Add <code>GROQ_API_KEY=gsk_...</code> to a <code>.env</code> file at the project root and restart the server.</p>
+        <ol class="thread" id="thread" aria-live="polite"></ol>
+      </div>
+      <form id="chat-form" class="composer" autocomplete="off">
+        <label for="msg" class="sr-only">Your message</label>
+        <textarea id="msg" rows="1" maxlength="1000" placeholder="Write a message"></textarea>
+        <button type="submit" class="btn" id="send">Send</button>
+      </form>
+      <p class="model-line" id="model-line"></p>
+    </section>
+
+    <section class="card check" id="check" aria-live="polite"><p class="sub">Loading…</p></section>
+  </main>
+
+  <script src="/static/ledger.js"></script>
+  <script src="/static/chat.js"></script>
+</body>
+</html>

@@ -4,6 +4,9 @@ sim_ref   cosine(answer(S), reference answer)          needs a reference, used f
 f1_ref    token F1(answer(S), reference answer)        second reference based utility (robustness)
 sim_full  cosine(answer(S), answer(all k passages))    reference free: "how much of the final
           answer does S already reproduce". This is the one usable in production and in the demo.
+f1_full   token F1(answer(S), answer(all k passages))  reference free, used with the real LLM: an
+          embedding rates "I have no info on Blueprint" close to a real answer about Blueprint
+          (same topic), the shared content words do not.
 """
 from __future__ import annotations
 
@@ -37,4 +40,4 @@ def cosine(embedder, a: str, b: str) -> float:
     return float(va @ vb)
 
 
-UTILITIES = ("sim_ref", "f1_ref", "sim_full")
+UTILITIES = ("sim_ref", "f1_ref", "sim_full", "f1_full")
