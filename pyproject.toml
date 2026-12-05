@@ -12,6 +12,7 @@ requires-python = ">=3.10"
 where = ["src"]
 
 [tool.ruff]
+extend-exclude = ["notebooks"]
 line-length = 120
 
 [tool.ruff.lint]
