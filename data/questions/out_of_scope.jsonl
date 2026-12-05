@@ -1,0 +1,12 @@
+{"id": "X01", "question": "Do you have an office in Paris I can visit?", "split": "tune"}
+{"id": "X02", "question": "What is the monthly price of the Prospect premium plan?", "split": "test"}
+{"id": "X03", "question": "Can Smartara repair my laptop screen?", "split": "tune"}
+{"id": "X04", "question": "Do you accept payment in Bitcoin?", "split": "test"}
+{"id": "X05", "question": "Is there a student discount on Content OS?", "split": "tune"}
+{"id": "X06", "question": "Can you build a video game for the Nintendo Switch?", "split": "test"}
+{"id": "X07", "question": "What is your phone number for weekend emergencies?", "split": "tune"}
+{"id": "X08", "question": "Do you offer a money-back guarantee on Blueprint reports?", "split": "test"}
+{"id": "X09", "question": "How many employees does Smartara have in Senegal?", "split": "tune"}
+{"id": "X10", "question": "Can I get an internship certificate signed by the university?", "split": "test"}
+{"id": "X11", "question": "Which hosting company do you use for client websites in Japan?", "split": "tune"}
+{"id": "X12", "question": "Do you provide legal advice for starting a company?", "split": "test"}

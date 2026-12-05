@@ -1,0 +1,31 @@
+# dvc repro  rebuilds every result and figure when the data, the code or params.yaml change.
+stages:
+  experiments:
+    cmd: python -m ragattr.run_all
+    deps:
+      - data/corpus/faq.jsonl
+      - data/questions/questions.jsonl
+      - data/questions/out_of_scope.jsonl
+      - src/ragattr
+    params:
+      - seed
+      - embedding
+      - retrieval
+      - generator
+      - attribution
+      - detection
+    outs:
+      - reports/results/fidelity_raw.csv:
+          cache: false
+      - reports/results/attributions.json:
+          cache: false
+    metrics:
+      - reports/results/detection_summary.json:
+          cache: false
+      - reports/results/citations_summary.json:
+          cache: false
+    plots:
+      - reports/results/fidelity_summary.csv:
+          cache: false
+      - reports/figures:
+          cache: false

@@ -1,0 +1,29 @@
+# Every number used by the pipeline lives here (tracked by DVC, logged to MLflow).
+seed: 42
+
+embedding:
+  model: sentence-transformers/all-MiniLM-L6-v2
+  local_dir: models/all-MiniLM-L6-v2   # used first if present (offline runs)
+
+retrieval:
+  k: 8                 # passages per question for the main runs
+  k_fidelity: [4, 6, 8]
+
+generator:
+  min_sentence_score: 0.47   # below this no sentence is "about" the question -> fallback
+  relative_margin: 0.10      # keep sentences within this margin of the best one
+  blend_floor: 0.30         # between this and min_sentence_score: half real, half invented answer
+  max_sentences: 2
+  dedup_threshold: 0.93      # two sentences this similar count as the same fact
+  cite_top: 3                # the system cites the top 3 retrieved passages
+
+attribution:
+  utility: sim_ref           # sim_ref | f1_ref | sim_full
+  mc_permutations: [1, 2, 4, 8, 16, 32]
+  kernel_budgets: [8, 16, 32, 64, 128]
+  repeats: 5                 # random seeds per stochastic method
+  contrib_shares: [0.1, 0.2, 0.3]  # a passage contributes if phi >= share * total (share picked on tune)
+
+detection:
+  utility: sim_full          # reference free, usable in production
+  correct_threshold: 0.70    # sim to reference below this = wrong answer (ground truth)

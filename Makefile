@@ -1,0 +1,31 @@
+# Linux / macOS / Git Bash shortcuts. On Windows PowerShell, run the python commands directly (see README).
+PY ?= python
+
+.PHONY: install test lint all figures notebook demo docker clean
+
+install:
+	$(PY) -m pip install -r requirements.txt && $(PY) -m pip install -e .
+
+test:
+	$(PY) -m pytest -q
+
+lint:
+	ruff check src tests app
+
+all:            ## every experiment + figures + MLflow runs
+	$(PY) -m ragattr.run_all
+
+figures:
+	$(PY) -m ragattr.figures
+
+notebook:       ## execute the commented notebook top to bottom
+	jupyter nbconvert --to notebook --execute --inplace notebooks/rapport_attribution.ipynb
+
+demo:
+	$(PY) -m uvicorn app.server:app --port 8000
+
+docker:
+	docker build -t smartara-attribution . && docker run --rm -p 8000:8000 smartara-attribution
+
+mlflow:
+	mlflow ui --backend-store-uri sqlite:///mlflow.db

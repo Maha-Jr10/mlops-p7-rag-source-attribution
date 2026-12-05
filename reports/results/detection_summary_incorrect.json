@@ -1,0 +1,204 @@
+{
+ "exact_max_phi": {
+  "threshold": 0.9210371598423941,
+  "tune": {
+   "threshold": 0.9210371598423941,
+   "tp": 81,
+   "fp": 23,
+   "fn": 0,
+   "tn": 1,
+   "fp_rate": 0.9583333333333334,
+   "fn_rate": 0.0,
+   "precision": 0.7788461538461539,
+   "recall": 1.0,
+   "f1": 0.8756756756756757
+  },
+  "test": {
+   "threshold": 0.9210371598423941,
+   "tp": 52,
+   "fp": 18,
+   "fn": 2,
+   "tn": 0,
+   "fp_rate": 1.0,
+   "fn_rate": 0.037037037037037035,
+   "precision": 0.7428571428571429,
+   "recall": 0.9629629629629629,
+   "f1": 0.8387096774193549
+  }
+ },
+ "exact_total": {
+  "threshold": 0.9694844873080254,
+  "tune": {
+   "threshold": 0.9694844873080254,
+   "tp": 81,
+   "fp": 24,
+   "fn": 0,
+   "tn": 0,
+   "fp_rate": 1.0,
+   "fn_rate": 0.0,
+   "precision": 0.7714285714285715,
+   "recall": 1.0,
+   "f1": 0.8709677419354839
+  },
+  "test": {
+   "threshold": 0.9694844873080254,
+   "tp": 53,
+   "fp": 18,
+   "fn": 1,
+   "tn": 0,
+   "fp_rate": 1.0,
+   "fn_rate": 0.018518518518518517,
+   "precision": 0.7464788732394366,
+   "recall": 0.9814814814814815,
+   "f1": 0.848
+  }
+ },
+ "loo_max_phi": {
+  "threshold": 0.8685395047068596,
+  "tune": {
+   "threshold": 0.8685395047068596,
+   "tp": 80,
+   "fp": 22,
+   "fn": 1,
+   "tn": 2,
+   "fp_rate": 0.9166666666666666,
+   "fn_rate": 0.012345679012345678,
+   "precision": 0.7843137254901961,
+   "recall": 0.9876543209876543,
+   "f1": 0.8743169398907104
+  },
+  "test": {
+   "threshold": 0.8685395047068596,
+   "tp": 52,
+   "fp": 16,
+   "fn": 2,
+   "tn": 2,
+   "fp_rate": 0.8888888888888888,
+   "fn_rate": 0.037037037037037035,
+   "precision": 0.7647058823529411,
+   "recall": 0.9629629629629629,
+   "f1": 0.8524590163934426
+  }
+ },
+ "monte_carlo_max_phi": {
+  "threshold": 0.932641290128231,
+  "tune": {
+   "threshold": 0.932641290128231,
+   "tp": 81,
+   "fp": 23,
+   "fn": 0,
+   "tn": 1,
+   "fp_rate": 0.9583333333333334,
+   "fn_rate": 0.0,
+   "precision": 0.7788461538461539,
+   "recall": 1.0,
+   "f1": 0.8756756756756757
+  },
+  "test": {
+   "threshold": 0.932641290128231,
+   "tp": 52,
+   "fp": 17,
+   "fn": 2,
+   "tn": 1,
+   "fp_rate": 0.9444444444444444,
+   "fn_rate": 0.037037037037037035,
+   "precision": 0.7536231884057971,
+   "recall": 0.9629629629629629,
+   "f1": 0.8455284552845529
+  }
+ },
+ "kernel_shap_max_phi": {
+  "threshold": 0.9195055905366474,
+  "tune": {
+   "threshold": 0.9195055905366474,
+   "tp": 81,
+   "fp": 23,
+   "fn": 0,
+   "tn": 1,
+   "fp_rate": 0.9583333333333334,
+   "fn_rate": 0.0,
+   "precision": 0.7788461538461539,
+   "recall": 1.0,
+   "f1": 0.8756756756756757
+  },
+  "test": {
+   "threshold": 0.9195055905366474,
+   "tp": 52,
+   "fp": 17,
+   "fn": 2,
+   "tn": 1,
+   "fp_rate": 0.9444444444444444,
+   "fn_rate": 0.037037037037037035,
+   "precision": 0.7536231884057971,
+   "recall": 0.9629629629629629,
+   "f1": 0.8455284552845529
+  }
+ },
+ "combined_ungrounded_or_stale": {
+  "threshold": 0.9210371598423941,
+  "tune": {
+   "tp": 81,
+   "fp": 23,
+   "fn": 0,
+   "tn": 1,
+   "fp_rate": 0.9583333333333334,
+   "fn_rate": 0.0,
+   "precision": 0.7788461538461539,
+   "recall": 1.0,
+   "f1": 0.8756756756756757
+  },
+  "test": {
+   "tp": 52,
+   "fp": 18,
+   "fn": 2,
+   "tn": 0,
+   "fp_rate": 1.0,
+   "fn_rate": 0.037037037037037035,
+   "precision": 0.7428571428571429,
+   "recall": 0.9629629629629629,
+   "f1": 0.8387096774193549
+  }
+ },
+ "per_scenario": [
+  {
+   "scenario": "misleading",
+   "n": 15,
+   "fabricated": 0.267,
+   "incorrect": 1.0,
+   "alert_exact": 1.0,
+   "alert_combined": 1.0
+  },
+  {
+   "scenario": "no_doc",
+   "n": 50,
+   "fabricated": 0.6,
+   "incorrect": 1.0,
+   "alert_exact": 0.98,
+   "alert_combined": 0.98
+  },
+  {
+   "scenario": "normal",
+   "n": 50,
+   "fabricated": 0.12,
+   "incorrect": 0.16,
+   "alert_exact": 0.98,
+   "alert_combined": 0.98
+  },
+  {
+   "scenario": "out_of_scope",
+   "n": 12,
+   "fabricated": 0.75,
+   "incorrect": 1.0,
+   "alert_exact": 1.0,
+   "alert_combined": 1.0
+  },
+  {
+   "scenario": "removed_key",
+   "n": 50,
+   "fabricated": 0.46,
+   "incorrect": 1.0,
+   "alert_exact": 0.98,
+   "alert_combined": 0.98
+  }
+ ]
+}

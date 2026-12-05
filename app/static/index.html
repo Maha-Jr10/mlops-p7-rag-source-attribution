@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Source Ledger · Smartara</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='20' fill='%23182036'/%3E%3Cpath d='M22 30C22 25.6 25.6 22 30 22H50C54.4 22 58 25.6 58 30C58 34.4 54.4 38 50 38H30C25.6 38 22 41.6 22 46C22 50.4 25.6 54 30 54H50C54.4 54 58 50.4 58 46' stroke='white' stroke-width='5.5' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='22' cy='30' r='5' fill='%23FF5C2E'/%3E%3Ccircle cx='58' cy='46' r='5' fill='%2300C9A7'/%3E%3C/svg%3E">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="6" height="6" fill="#FF5C2E" opacity="0.25"/>
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#FF5C2E" stroke-width="3"/>
+      </pattern>
+    </defs>
+  </svg>
+
+  <header class="masthead">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 80 80" aria-hidden="true">
+        <rect width="80" height="80" rx="20" fill="#182036"/>
+        <path d="M22 30C22 25.6 25.6 22 30 22H50C54.4 22 58 25.6 58 30C58 34.4 54.4 38 50 38H30C25.6 38 22 41.6 22 46C22 50.4 25.6 54 30 54H50C54.4 54 58 50.4 58 46" stroke="white" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+        <circle cx="22" cy="30" r="5" fill="#FF5C2E"/>
+        <circle cx="58" cy="46" r="5" fill="#00C9A7"/>
+      </svg>
+      <span class="wordmark">Smart<span class="accent">ara</span></span>
+      <span class="divider" aria-hidden="true"></span>
+      <span class="product">Source Ledger</span>
+    </div>
+    <p class="strap">Which FAQ page did the answer <em>really</em> come from? Shapley values over the retrieved passages, computed live.</p>
+  </header>
+
+  <main>
+    <section class="composer" aria-label="Ask a question">
+      <form id="ask-form" autocomplete="off">
+        <label for="q" class="eyebrow">Ask the Smartara support bot</label>
+        <div class="ask-line">
+          <input id="q" name="q" type="text" maxlength="300" placeholder="Who owns the code once the project is finished?">
+          <button type="submit" class="run">Trace sources <span aria-hidden="true">&rarr;</span></button>
+        </div>
+      </form>
+
+      <div class="controls">
+        <div class="presets" role="group" aria-label="Demo cases">
+          <span class="eyebrow">Demo cases</span>
+          <ol id="presets"></ol>
+        </div>
+        <div class="knobs">
+          <div class="knob" role="group" aria-label="Attribution method">
+            <span class="eyebrow">Method</span>
+            <div class="seg" id="method">
+              <button type="button" data-v="exact" aria-pressed="true">Exact</button>
+              <button type="button" data-v="loo" aria-pressed="false">Leave One Out</button>
+              <button type="button" data-v="monte_carlo" aria-pressed="false">Monte Carlo</button>
+              <button type="button" data-v="kernel_shap" aria-pressed="false">KernelSHAP</button>
+            </div>
+          </div>
+          <div class="knob" role="group" aria-label="Passages retrieved">
+            <span class="eyebrow">k passages</span>
+            <div class="seg" id="k">
+              <button type="button" data-v="4" aria-pressed="false">4</button>
+              <button type="button" data-v="5" aria-pressed="false">5</button>
+              <button type="button" data-v="6" aria-pressed="false">6</button>
+              <button type="button" data-v="7" aria-pressed="false">7</button>
+              <button type="button" data-v="8" aria-pressed="true">8</button>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="archived"><span class="box" aria-hidden="true"></span>Index still holds old pages</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="board" id="board" aria-live="polite">
+      <div class="left">
+        <div class="verdict" id="verdict" data-status="idle">
+          <span class="eyebrow">Verdict</span>
+          <h1 id="verdict-word">Ask something.</h1>
+          <p id="verdict-text">Pick a demo case or type a question. Every answer is traced back to the passages that produced it.</p>
+
+          <div class="gauge" id="gauge" aria-hidden="true">
+            <div class="gauge-track">
+              <div class="gauge-fill" id="gauge-fill"></div>
+              <div class="gauge-line" id="gauge-line"><span>alert line</span></div>
+              <div class="gauge-dot" id="gauge-dot"></div>
+            </div>
+            <div class="gauge-scale"><span>0</span><span>0.25</span><span>0.50</span><span>0.75</span><span>1</span></div>
+          </div>
+          <div class="figure">
+            <span class="big" id="total">0.00</span>
+            <span class="caption">of the answer is explained by the retrieved passages<br><span class="mono">v(N) &minus; v(&empty;)</span></span>
+          </div>
+        </div>
+
+        <div class="answer">
+          <span class="eyebrow">What the bot answered</span>
+          <p id="answer" class="answer-text"></p>
+        </div>
+
+        <div class="audit">
+          <span class="eyebrow">What it cited, and whether that page mattered</span>
+          <ol id="citations"></ol>
+        </div>
+
+        <p class="runmeta mono" id="runmeta"></p>
+      </div>
+
+      <div class="right">
+        <div class="ledger-head">
+          <div>
+            <span class="eyebrow">Contribution ledger</span>
+            <h2>From an answer written with no pages to the final answer, one passage at a time.</h2>
+          </div>
+          <div class="seg small" id="sort">
+            <button type="button" data-v="phi" aria-pressed="true">By contribution</button>
+            <button type="button" data-v="rank" aria-pressed="false">By retrieval rank</button>
+          </div>
+        </div>
+        <ul class="legend">
+          <li><span class="sw sw-pos"></span>moves the answer toward what was said</li>
+          <li><span class="sw sw-neg"></span>pulls it away</li>
+          <li><span class="sw sw-old"></span>outdated page</li>
+          <li><span class="sw sw-cite"></span>cited by the bot</li>
+        </ul>
+        <div class="ledger" id="ledger">
+          <div class="axis" aria-hidden="true">
+            <span style="left:0%">0</span><span style="left:25%">0.25</span><span style="left:50%">0.50</span><span style="left:75%">0.75</span><span style="left:100%">1</span>
+          </div>
+          <ol id="rows"></ol>
+        </div>
+        <p class="footnote">Each passage's value is its Shapley contribution &phi;<sub>i</sub>, the average change in the answer when that passage is added, over every possible subset of the other passages. The values add up exactly to v(N) &minus; v(&empty;). Click a row to read the passage.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <span>MLOps final project · Projet 7, source attribution in a RAG</span>
+    <span>Corpus: smartara.co FAQ, terms, refund and privacy pages, plus passages marked <em>illustrative</em></span>
+    <label class="check small"><input type="checkbox" id="labview"><span class="box" aria-hidden="true"></span>Lab view (show generator internals)</label>
+  </footer>
+
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
