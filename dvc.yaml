@@ -77,3 +77,17 @@ stages:
     outs:
       - reports/results/logprob_production.json:
           cache: false
+  self_scoring:
+    cmd: python -m ragattr.experiments.self_scoring
+    deps:
+      - data/questions/questions.jsonl
+      - data/corpus/faq.jsonl
+      - src/ragattr/experiments/self_scoring.py
+      - src/ragattr/experiments/logprob.py
+      - src/ragattr/llm.py
+    metrics:
+      - reports/results/self_scoring_summary.json:
+          cache: false
+    outs:
+      - reports/results/self_scoring.csv:
+          cache: false

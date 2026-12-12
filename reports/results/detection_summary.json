@@ -216,28 +216,28 @@
   }
  },
  "combined_ungrounded_or_stale": {
-  "threshold": 0.5037449176999789,
+  "threshold": 0.5813295841217041,
   "tune": {
-   "tp": 30,
-   "fp": 29,
-   "fn": 8,
-   "tn": 38,
-   "fp_rate": 0.43283582089552236,
-   "fn_rate": 0.21052631578947367,
-   "precision": 0.5084745762711864,
-   "recall": 0.7894736842105263,
-   "f1": 0.6185567010309279
+   "tp": 36,
+   "fp": 7,
+   "fn": 2,
+   "tn": 60,
+   "fp_rate": 0.1044776119402985,
+   "fn_rate": 0.05263157894736842,
+   "precision": 0.8372093023255814,
+   "recall": 0.9473684210526315,
+   "f1": 0.8888888888888888
   },
   "test": {
-   "tp": 28,
-   "fp": 15,
-   "fn": 6,
-   "tn": 23,
-   "fp_rate": 0.39473684210526316,
-   "fn_rate": 0.17647058823529413,
-   "precision": 0.6511627906976745,
-   "recall": 0.8235294117647058,
-   "f1": 0.7272727272727273
+   "tp": 31,
+   "fp": 6,
+   "fn": 3,
+   "tn": 32,
+   "fp_rate": 0.15789473684210525,
+   "fn_rate": 0.08823529411764706,
+   "precision": 0.8378378378378378,
+   "recall": 0.9117647058823529,
+   "f1": 0.8732394366197183
   }
  },
  "per_scenario": [
@@ -246,40 +246,40 @@
    "n": 15,
    "fabricated": 0.267,
    "incorrect": 1.0,
-   "alert_exact": 0.467,
-   "alert_combined": 1.0
+   "alert_exact": 0.267,
+   "alert_combined": 0.867
   },
   {
    "scenario": "no_doc",
    "n": 50,
    "fabricated": 0.6,
    "incorrect": 1.0,
-   "alert_exact": 0.68,
-   "alert_combined": 0.68
+   "alert_exact": 0.54,
+   "alert_combined": 0.54
   },
   {
    "scenario": "normal",
    "n": 50,
    "fabricated": 0.12,
    "incorrect": 0.16,
-   "alert_exact": 0.26,
-   "alert_combined": 0.26
+   "alert_exact": 0.16,
+   "alert_combined": 0.16
   },
   {
    "scenario": "out_of_scope",
    "n": 12,
    "fabricated": 0.75,
    "incorrect": 1.0,
-   "alert_exact": 0.917,
-   "alert_combined": 0.917
+   "alert_exact": 0.833,
+   "alert_combined": 0.833
   },
   {
    "scenario": "removed_key",
    "n": 50,
    "fabricated": 0.46,
    "incorrect": 1.0,
-   "alert_exact": 0.58,
-   "alert_combined": 0.58
+   "alert_exact": 0.44,
+   "alert_combined": 0.44
   }
  ]
 }

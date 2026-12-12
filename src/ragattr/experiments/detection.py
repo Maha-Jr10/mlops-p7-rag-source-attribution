@@ -97,9 +97,9 @@ def summarise_detection(df: pd.DataFrame, label: str = "fabricated") -> dict:
         t = choose_threshold(df.loc[tune, sig], y[tune])
         out[sig] = {"threshold": t, "tune": alert_metrics(df.loc[tune, sig], y[tune], t),
                     "test": alert_metrics(df.loc[test, sig], y[test], t)}
-    # Combined rule: ungrounded (exact max phi) OR stale top source
-    t = out["exact_max_phi"]["threshold"]
-    alert = (df["exact_max_phi"] < t) | df["exact_stale"]
+    # Combined rule: the main alert (total contribution below its threshold) OR stale top source
+    t = out["exact_total"]["threshold"]
+    alert = (df["exact_total"] < t) | df["exact_stale"]
     comb = {}
     for name, m in (("tune", tune), ("test", test)):
         a, yy = alert[m], y[m]
@@ -109,8 +109,8 @@ def summarise_detection(df: pd.DataFrame, label: str = "fabricated") -> dict:
                       "fn_rate": fn / max(fn + tp, 1), "precision": tp / max(tp + fp, 1),
                       "recall": tp / max(tp + fn, 1), "f1": 2 * tp / max(2 * tp + fp + fn, 1)}
     out["combined_ungrounded_or_stale"] = {"threshold": t, **comb}
-    # Alert rate per scenario on the test split (what the jury will ask)
-    df = df.assign(alert_exact=df["exact_max_phi"] < t, alert_combined=alert)
+    # Alert rate per scenario, all instances, with the main alert (total contribution) and the combined rule
+    df = df.assign(alert_exact=df["exact_total"] < t, alert_combined=alert)
     out["per_scenario"] = (df.groupby("scenario")
                            .agg(n=("qid", "size"), fabricated=("fabricated", "mean"),
                                 incorrect=("supported", lambda s: float((~s).mean())),

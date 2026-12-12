@@ -1,7 +1,7 @@
 # Linux / macOS / Git Bash shortcuts. On Windows PowerShell, run the python commands directly (see README).
 PY ?= python
 
-.PHONY: install test lint all figures notebook demo docker clean synergy logprob logprob-prod
+.PHONY: install test lint all figures notebook demo docker clean synergy logprob logprob-prod self-scoring
 
 install:
 	$(PY) -m pip install -r requirements.txt && $(PY) -m pip install -e .
@@ -38,3 +38,6 @@ logprob:        ## paper's utility: log-likelihood of the reference with Qwen2.5
 
 logprob-prod:   ## probability of the system's own answer (no reference), Qwen2.5-0.5B on CPU
 	$(PY) -m ragattr.experiments.logprob_production
+
+self-scoring:   ## Qwen2.5-0.5B writes the reply and scores it itself (no reference), CPU
+	$(PY) -m ragattr.experiments.self_scoring

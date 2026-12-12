@@ -93,7 +93,7 @@ src/ragattr/
   corpus.py retriever.py generator.py embed.py game.py utility.py
   attribution/              exact.py loo.py monte_carlo.py kernel_shap.py tmc.py beta_shapley.py context_cite.py
   scenarios.py detector.py metrics.py
-  experiments/              fidelity.py detection.py (alert + citations) llm_calibration.py synergy.py logprob.py logprob_production.py
+  experiments/              fidelity.py detection.py (alert + citations) llm_calibration.py synergy.py logprob.py logprob_production.py self_scoring.py
                             llm_bonus.py (Ollama, optional)
   run_all.py figures.py
 app/                        FastAPI server + static UI (no framework)
@@ -178,8 +178,21 @@ ContextCite does. k = 4 on the 177 instances, threshold on tune, rates on test (
 Same F1 with no reference at all, fewer missed hallucinations, more false alarms. Limit: the scorer
 (Qwen) is not the generator; with a hosted LLM the same model would write and score.
 
-`make synergy`, `make logprob`, `make logprob-prod` and `dvc repro` (stages `synergy`, `logprob` and
-`logprob_production`) do the same.
+**The same model writes and scores** (`python -m ragattr.experiments.self_scoring`): Qwen2.5-0.5B, run
+locally, is the chatbot (same prompt as the Groq chatbot), then scores its own reply. Same instances and
+labels as the Groq calibration (normal, no_doc, out_of_scope, k = 4, 112 cases, 46 on test):
+
+| signal | caught | false alarms | AUC |
+|---|---|---|---|
+| log-probability of its own reply | 88% | 40% | 0.79 |
+| word overlap (the Groq chatbot's signal) | 100% | 100% | 0.55 |
+
+Probability still separates invented replies (example: "Yes, Smartara has an office in Paris", total 0.26
+against 1.75 on average for backed replies) and the top passage is the gold one in 90% of backed replies,
+but a 0.5B model never says "I don't know" and gives 40% false alarms: a larger hosted model is needed.
+
+`make synergy`, `make logprob`, `make logprob-prod`, `make self-scoring` and `dvc repro` (stages `synergy`,
+`logprob`, `logprob_production` and `self_scoring`) do the same.
 
 ## Optional: a real LLM (Ollama, offline script)
 

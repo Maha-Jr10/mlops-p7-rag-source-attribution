@@ -216,28 +216,28 @@
   }
  },
  "combined_ungrounded_or_stale": {
-  "threshold": 0.9210370738724514,
+  "threshold": 0.9694844891706705,
   "tune": {
    "tp": 81,
-   "fp": 23,
+   "fp": 24,
    "fn": 0,
-   "tn": 1,
-   "fp_rate": 0.9583333333333334,
-   "fn_rate": 0.0,
-   "precision": 0.7788461538461539,
-   "recall": 1.0,
-   "f1": 0.8756756756756757
-  },
-  "test": {
-   "tp": 52,
-   "fp": 18,
-   "fn": 2,
    "tn": 0,
    "fp_rate": 1.0,
-   "fn_rate": 0.037037037037037035,
-   "precision": 0.7428571428571429,
-   "recall": 0.9629629629629629,
-   "f1": 0.8387096774193549
+   "fn_rate": 0.0,
+   "precision": 0.7714285714285715,
+   "recall": 1.0,
+   "f1": 0.8709677419354839
+  },
+  "test": {
+   "tp": 53,
+   "fp": 18,
+   "fn": 1,
+   "tn": 0,
+   "fp_rate": 1.0,
+   "fn_rate": 0.018518518518518517,
+   "precision": 0.7464788732394366,
+   "recall": 0.9814814814814815,
+   "f1": 0.848
   }
  },
  "per_scenario": [
@@ -254,16 +254,16 @@
    "n": 50,
    "fabricated": 0.6,
    "incorrect": 1.0,
-   "alert_exact": 0.98,
-   "alert_combined": 0.98
+   "alert_exact": 1.0,
+   "alert_combined": 1.0
   },
   {
    "scenario": "normal",
    "n": 50,
    "fabricated": 0.12,
    "incorrect": 0.16,
-   "alert_exact": 0.98,
-   "alert_combined": 0.98
+   "alert_exact": 1.0,
+   "alert_combined": 1.0
   },
   {
    "scenario": "out_of_scope",
