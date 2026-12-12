@@ -7,6 +7,8 @@ is the "number of generator calls" compared in experiment 1.
 """
 from __future__ import annotations
 
+import re
+
 from .corpus import Passage
 from .generator import Answer, ExtractiveGenerator
 from .utility import cosine, token_f1
@@ -14,9 +16,12 @@ from .utility import cosine, token_f1
 
 class AnswerGame:
     def __init__(self, question: str, passages: list[Passage], generator: ExtractiveGenerator,
-                 utility: str = "sim_ref", reference: str | None = None):
+                 utility: str = "sim_ref", reference: str | None = None, key: str | None = None):
         if utility in ("sim_ref", "f1_ref") and not reference:
             raise ValueError(f"utility {utility} needs a reference answer")
+        if utility == "key_match" and not key:
+            raise ValueError("utility key_match needs a key (regex of the expected final value)")
+        self.key = key
         self.question = question
         self.passages = list(passages)
         self.n = len(passages)
@@ -45,6 +50,8 @@ class AnswerGame:
                 v = cosine(self.gen.embedder, text, self.answer(self.full).text)
             elif self.utility == "f1_full":
                 v = token_f1(text, self.answer(self.full).text)
+            elif self.utility == "key_match":   # correctness: does the answer state the expected value?
+                v = 1.0 if re.search(self.key, text, re.I) else 0.0
             else:
                 raise ValueError(self.utility)
             self._values[key] = v
@@ -55,7 +62,7 @@ class AnswerGame:
 
     def with_utility(self, utility: str) -> AnswerGame:
         """Same question and passages, another utility. Generated answers are shared, not redone."""
-        g = AnswerGame(self.question, self.passages, self.gen, utility, self.reference)
+        g = AnswerGame(self.question, self.passages, self.gen, utility, self.reference, self.key)
         g._answers = self._answers
         return g
 

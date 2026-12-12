@@ -7,6 +7,8 @@ sim_full  cosine(answer(S), answer(all k passages))    reference free: "how much
 f1_full   token F1(answer(S), answer(all k passages))  reference free, used with the real LLM: an
           embedding rates "I have no info on Blueprint" close to a real answer about Blueprint
           (same topic), the shared content words do not.
+key_match 1 if the answer states the expected final value (a regex), else 0: correctness, used in
+          the synergy case, where word overlap favours the passage whose words appear in the answer.
 """
 from __future__ import annotations
 
@@ -40,4 +42,4 @@ def cosine(embedder, a: str, b: str) -> float:
     return float(va @ vb)
 
 
-UTILITIES = ("sim_ref", "f1_ref", "sim_full", "f1_full")
+UTILITIES = ("sim_ref", "f1_ref", "sim_full", "f1_full", "key_match")

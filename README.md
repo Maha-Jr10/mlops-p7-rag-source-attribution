@@ -41,7 +41,7 @@ copy it to `models/all-MiniLM-L6-v2/` (it is used first when present).
 ```bash
 python -m ragattr.run_all        # 3 experiments + the paper's extra methods, results in reports/results, figures in reports/figures (about 1 min on CPU)
 dvc repro                        # same, but only when data, code or params.yaml changed
-pytest -q                        # 21 tests: Shapley axioms, determinism, cache, scenarios, new methods
+pytest -q                        # 23 tests: Shapley axioms, determinism, cache, scenarios, new methods
 jupyter nbconvert --to notebook --execute --inplace notebooks/rapport_attribution.ipynb
 mlflow ui --backend-store-uri sqlite:///mlflow.db   # browse the runs
 ```
@@ -93,7 +93,7 @@ src/ragattr/
   corpus.py retriever.py generator.py embed.py game.py utility.py
   attribution/              exact.py loo.py monte_carlo.py kernel_shap.py tmc.py beta_shapley.py context_cite.py
   scenarios.py detector.py metrics.py
-  experiments/              fidelity.py detection.py (alert + citations) llm_calibration.py synergy.py logprob.py
+  experiments/              fidelity.py detection.py (alert + citations) llm_calibration.py synergy.py logprob.py logprob_production.py
                             llm_bonus.py (Ollama, optional)
   run_all.py figures.py
 app/                        FastAPI server + static UI (no framework)
@@ -152,13 +152,34 @@ Groq calls. Exact Shapley ranks A and B as the top two in 78% of instances, but 
 value takes most of the credit. Cheap methods drift further (balance 0.29 to 0.39). Small position
 effect: the passage in first place wins 60% of the time.
 
+Word overlap gives B partial credit even when the value is wrong, so the experiment also scores
+**correctness** (`key_match` utility: 1 if the answer contains the expected value, a regex per item).
+In 22/40 instances the LLM finds the value from B alone (it guesses the link), so B does deserve more
+there. On the 14 true synergies (neither page alone, both together), exact Shapley's balance goes from
+0.70 (F1) to 0.89 (correctness); Monte Carlo 0.93, TMC 0.90. The pairwise **Shapley interaction
+index** (`attribution/interaction.py`) names A and B as the strongest pair in 100% of those cases
+(mean 0.93, other pairs 0.00), so an interface can cite the two pages together.
+
 **The paper's utility** (`python -m ragattr.experiments.logprob`, downloads Qwen2.5-0.5B-Instruct,
 about 1 GB, CPU, about 15 minutes the first time): v(S) = log-likelihood of the reference answer
 with teacher forcing. At k = 4 on the 50 questions, the top passage is the gold passage for 49/49
 questions where it was retrieved (sim_ref: 0.96, sim_full: 0.86). Cheap methods stay close to exact
 (ContextCite 12 ablations 0.94, KernelSHAP 12 coalitions 0.91, Monte Carlo 4 permutations 0.88).
 
-`make synergy`, `make logprob` and `dvc repro` (stages `synergy` and `logprob`) do the same.
+**The probability score in production** (`python -m ragattr.experiments.logprob_production`): no
+reference answer, v(S) = mean token log-probability of the system's own final answer given S, as
+ContextCite does. k = 4 on the 177 instances, threshold on tune, rates on test (72):
+
+| v(S), k = 4 | alert F1 | false positives | false negatives | citations P / R |
+|---|---|---|---|---|
+| log-probability of the final answer | 0.92 | 14% | 3% | 0.98 / 0.95 |
+| cosine with the final answer | 0.92 | 8% | 8% | 0.98 / 0.92 |
+
+Same F1 with no reference at all, fewer missed hallucinations, more false alarms. Limit: the scorer
+(Qwen) is not the generator; with a hosted LLM the same model would write and score.
+
+`make synergy`, `make logprob`, `make logprob-prod` and `dvc repro` (stages `synergy`, `logprob` and
+`logprob_production`) do the same.
 
 ## Optional: a real LLM (Ollama, offline script)
 

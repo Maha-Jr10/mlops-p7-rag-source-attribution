@@ -143,3 +143,38 @@ def test_context_cite_recovers_additive_weights():
     g = TableGame(5, additive)
     phi = context_cite(g.view(), 5, 32, np.random.default_rng(0), lam=1e-6)
     assert np.allclose(phi, WEIGHTS, atol=1e-3)
+
+
+# ---- Interaction index (synergy vs redundancy) and the correctness utility
+
+def test_interaction_detects_synergy_and_redundancy():
+    from ragattr.attribution import interaction_matrix
+
+    def synergy(S):           # players 0 and 1 are only worth something together
+        return 1.0 if (0 in S and 1 in S) else 0.0
+
+    inter = interaction_matrix(TableGame(4, synergy).view(), 4)
+    assert inter[0, 1] == pytest.approx(1.0) and abs(inter[0, 2]) < 1e-12
+    phi = exact_shapley(TableGame(4, synergy).view(), 4)
+    assert phi[0] == pytest.approx(0.5) and phi[1] == pytest.approx(0.5)   # a fair split
+    J = interaction_matrix(TableGame(4, redundant).view(), 4)
+    assert J[0, 1] < 0                                                    # same fact twice
+
+
+def test_key_match_utility():
+    from ragattr.corpus import Passage
+    from ragattr.embed import HashEmbedder
+    from ragattr.game import AnswerGame
+    from ragattr.generator import Answer
+
+    class Fixed:
+        embedder = HashEmbedder()
+
+        def generate(self, question, passages):
+            text = "The desk is managed by Awa Sowe." if len(passages) == 2 else "I am not sure."
+            return Answer(text, (), "grounded", ())
+
+    ps = [Passage(id=f"P{i}", topic="t", version="current", source="s", illustrative=True, title="t", text="x")
+          for i in range(2)]
+    g = AnswerGame("Who?", ps, Fixed(), "key_match", key=r"Awa Sowe")
+    assert g.value((0, 1)) == 1.0 and g.value((0,)) == 0.0

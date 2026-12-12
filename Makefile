@@ -1,7 +1,7 @@
 # Linux / macOS / Git Bash shortcuts. On Windows PowerShell, run the python commands directly (see README).
 PY ?= python
 
-.PHONY: install test lint all figures notebook demo docker clean synergy logprob
+.PHONY: install test lint all figures notebook demo docker clean synergy logprob logprob-prod
 
 install:
 	$(PY) -m pip install -r requirements.txt && $(PY) -m pip install -e .
@@ -35,3 +35,6 @@ synergy:        ## synergy case on the Groq LLM (needs GROQ_API_KEY in .env, cac
 
 logprob:        ## paper's utility: log-likelihood of the reference with Qwen2.5-0.5B on CPU
 	$(PY) -m ragattr.experiments.logprob
+
+logprob-prod:   ## probability of the system's own answer (no reference), Qwen2.5-0.5B on CPU
+	$(PY) -m ragattr.experiments.logprob_production

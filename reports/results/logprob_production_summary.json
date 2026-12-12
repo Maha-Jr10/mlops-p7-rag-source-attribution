@@ -1,0 +1,55 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "k": 4,
+  "n": 177,
+  "n_test": 72,
+  "n_grounded_normal": 44,
+  "alert": {
+    "total_logprob": {
+      "threshold": 1.78809360190705,
+      "test": {
+        "threshold": 1.78809360190705,
+        "tp": 35,
+        "fp": 5,
+        "fn": 1,
+        "tn": 31,
+        "fp_rate": 0.1388888888888889,
+        "fn_rate": 0.027777777777777776,
+        "precision": 0.875,
+        "recall": 0.9722222222222222,
+        "f1": 0.9210526315789473
+      }
+    },
+    "total_sim": {
+      "threshold": 0.5813295841217041,
+      "test": {
+        "threshold": 0.5813295841217041,
+        "tp": 33,
+        "fp": 3,
+        "fn": 3,
+        "tn": 33,
+        "fp_rate": 0.08333333333333333,
+        "fn_rate": 0.08333333333333333,
+        "precision": 0.9166666666666666,
+        "recall": 0.9166666666666666,
+        "f1": 0.9166666666666666
+      }
+    }
+  },
+  "citations": {
+    "phi_logprob": {
+      "share": 0.3,
+      "precision": 0.977,
+      "recall": 0.955
+    },
+    "phi_sim": {
+      "share": 0.3,
+      "precision": 0.977,
+      "recall": 0.92
+    },
+    "citations_top3": {
+      "precision": 0.394,
+      "recall": 0.977
+    }
+  }
+}

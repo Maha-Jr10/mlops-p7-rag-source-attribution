@@ -76,5 +76,144 @@
       "mean_phi_b": 0.292,
       "mean_phi_distractors": 0.012
     }
+  },
+  "key_match": {
+    "check": {
+      "v_a": 0.05,
+      "v_b": 0.6,
+      "v_ab": 0.95
+    },
+    "methods": {
+      "exact": {
+        "both_top2": 0.8,
+        "balance": 0.479,
+        "a_wins": 0.0,
+        "first_wins": 0.325,
+        "mean_phi_a": 0.258,
+        "mean_phi_b": 0.717,
+        "mean_phi_distractors": -0.025
+      },
+      "loo": {
+        "both_top2": 0.675,
+        "balance": 0.556,
+        "a_wins": 0.0,
+        "first_wins": 0.225,
+        "mean_phi_a": 0.5,
+        "mean_phi_b": 0.9,
+        "mean_phi_distractors": 0.0
+      },
+      "monte_carlo": {
+        "both_top2": 0.74,
+        "balance": 0.532,
+        "a_wins": 0.0,
+        "first_wins": 0.26,
+        "mean_phi_a": 0.275,
+        "mean_phi_b": 0.715,
+        "mean_phi_distractors": -0.04
+      },
+      "kernel_shap": {
+        "both_top2": 0.66,
+        "balance": 0.426,
+        "a_wins": 0.06,
+        "first_wins": 0.35,
+        "mean_phi_a": 0.23,
+        "mean_phi_b": 0.639,
+        "mean_phi_distractors": 0.081
+      },
+      "tmc": {
+        "both_top2": 0.685,
+        "balance": 0.479,
+        "a_wins": 0.0,
+        "first_wins": 0.26,
+        "mean_phi_a": 0.228,
+        "mean_phi_b": 0.715,
+        "mean_phi_distractors": 0.007
+      },
+      "beta_shapley": {
+        "both_top2": 0.8,
+        "balance": 0.394,
+        "a_wins": 0.0,
+        "first_wins": 0.325,
+        "mean_phi_a": 0.069,
+        "mean_phi_b": 0.605,
+        "mean_phi_distractors": -0.012
+      },
+      "context_cite": {
+        "both_top2": 0.72,
+        "balance": 0.394,
+        "a_wins": 0.2,
+        "first_wins": 0.545,
+        "mean_phi_a": 0.265,
+        "mean_phi_b": 0.71,
+        "mean_phi_distractors": -0.039
+      }
+    }
+  },
+  "strict_synergy": {
+    "n": 14,
+    "b_alone_enough": 22,
+    "of": 40,
+    "balance": {
+      "f1_ref": {
+        "beta_shapley": 0.516,
+        "context_cite": 0.591,
+        "exact": 0.697,
+        "kernel_shap": 0.444,
+        "loo": 0.576,
+        "monte_carlo": 0.58,
+        "tmc": 0.556
+      },
+      "key_match": {
+        "beta_shapley": 0.92,
+        "context_cite": 0.666,
+        "exact": 0.885,
+        "kernel_shap": 0.724,
+        "loo": 0.857,
+        "monte_carlo": 0.929,
+        "tmc": 0.9
+      }
+    },
+    "both_top2": {
+      "f1_ref": {
+        "beta_shapley": 0.286,
+        "context_cite": 0.757,
+        "exact": 0.857,
+        "kernel_shap": 0.614,
+        "loo": 0.857,
+        "monte_carlo": 0.8,
+        "tmc": 0.786
+      },
+      "key_match": {
+        "beta_shapley": 1.0,
+        "context_cite": 0.929,
+        "exact": 1.0,
+        "kernel_shap": 0.771,
+        "loo": 0.857,
+        "monte_carlo": 0.957,
+        "tmc": 0.943
+      }
+    },
+    "interaction": {
+      "f1_ref": {
+        "mean_i_ab": 0.401,
+        "top_pair_is_ab": 0.786
+      },
+      "key_match": {
+        "mean_i_ab": 0.929,
+        "top_pair_is_ab": 1.0
+      }
+    }
+  },
+  "interaction": {
+    "f1_ref": {
+      "mean_i_ab": 0.092,
+      "mean_i_other_pairs": -0.011,
+      "top_pair_is_ab": 0.375
+    },
+    "key_match": {
+      "mean_i_ab": 0.392,
+      "mean_i_other_pairs": -0.003,
+      "top_pair_is_ab": 0.55
+    }
   }
 }

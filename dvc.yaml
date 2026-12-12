@@ -63,3 +63,17 @@ stages:
     plots:
       - reports/results/logprob_fidelity_summary.csv:
           cache: false
+  logprob_production:
+    cmd: python -m ragattr.experiments.logprob_production
+    deps:
+      - data/questions/questions.jsonl
+      - data/corpus/faq.jsonl
+      - src/ragattr/experiments/logprob_production.py
+      - src/ragattr/experiments/logprob.py
+      - src/ragattr/attribution
+    metrics:
+      - reports/results/logprob_production_summary.json:
+          cache: false
+    outs:
+      - reports/results/logprob_production.json:
+          cache: false

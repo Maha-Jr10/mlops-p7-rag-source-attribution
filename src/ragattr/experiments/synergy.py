@@ -11,8 +11,12 @@ distractors. To test the position bias reported in the paper, every question is 
 A in first position, then B in first position. Exact Shapley = 2^4 = 16 LLM calls per instance
 (640 in all, cached on disk); every cheaper method reuses those cached answers.
 
-Utility: f1_ref, token F1 of the answer from S to the reference answer (the paper uses the
-log-likelihood of the reference; the token F1 works with any chat API).
+Two utilities, on the same cached answers:
+  f1_ref     token F1 of the answer from S to the reference answer. It favours the passage whose words
+             end up in the answer (B), so the linking passage A is underrated.
+  key_match  correctness: 1 if the answer states the expected final value (a regex per question), else 0.
+             When neither passage alone gives the value, Shapley's symmetry splits the credit equally.
+Plus the Shapley interaction index of every pair: positive for A and B when they only work together.
 What we measure, per method:
   both_top2   A and B are the two passages with the largest values
   balance     min(phi_A, phi_B) / max(phi_A, phi_B): 1 means the credit is split equally, which is
@@ -35,6 +39,7 @@ from ..attribution import (
     beta_shapley_exact,
     context_cite,
     exact_shapley,
+    interaction_matrix,
     kernel_shap,
     leave_one_out,
     monte_carlo_shapley,
@@ -49,6 +54,7 @@ DATA = config.DATA / "synergy" / "synergy.jsonl"
 K = 4
 REPS = 5
 METHODS = ("exact", "loo", "monte_carlo", "kernel_shap", "tmc", "beta_shapley", "context_cite")
+UTILITIES = ("f1_ref", "key_match")   # word overlap, then correctness
 
 
 def _passage(d: dict) -> Passage:
@@ -99,30 +105,42 @@ def main():
         if n % 5 == 0:
             print(f"  {n}/{len(insts)} instances cached", flush=True)
 
-    rows, checks = [], []
+    rows, checks, inter = [], [], []
     for inst in insts:
         it, pa, pb = inst["item"], inst["pos_a"], inst["pos_b"]
-        game = AnswerGame(it["question"], inst["passages"], gen, "f1_ref", it["reference_answer"])
-        checks.append(dict(qid=it["id"], order=inst["order"], split=it["split"], v_empty=game.value(()),
-                           v_a=game.value((pa,)), v_b=game.value((pb,)), v_ab=game.value(tuple(sorted((pa, pb)))),
-                           v_full=game.value(game.full), answer=game.answer(game.full).text))
-        for method, phis in attributions(game, seed).items():
-            for rep, phi in enumerate(phis):
-                top2 = set(np.argsort(-phi, kind="stable")[:2].tolist())
-                hi, lo = max(phi[pa], phi[pb]), min(phi[pa], phi[pb])
-                first = 0
-                rows.append(dict(qid=it["id"], order=inst["order"], split=it["split"], method=method, rep=rep,
-                                 phi_a=float(phi[pa]), phi_b=float(phi[pb]),
-                                 phi_distractors=float(sum(phi[i] for i in range(K) if i not in (pa, pb))),
-                                 both_top2=top2 == {pa, pb},
-                                 balance=float(lo / hi) if hi > 1e-9 else np.nan,
-                                 a_wins=bool(phi[pa] > phi[pb] + 1e-9),
-                                 first_wins=bool(phi[first] > phi[pb if first == pa else pa] + 1e-9)))
+        base = AnswerGame(it["question"], inst["passages"], gen, "f1_ref", it["reference_answer"], it["key"])
+        for util in UTILITIES:
+            game = base.with_utility(util)
+            if util == "f1_ref":
+                checks.append(dict(qid=it["id"], order=inst["order"], split=it["split"], v_empty=game.value(()),
+                                   v_a=game.value((pa,)), v_b=game.value((pb,)),
+                                   v_ab=game.value(tuple(sorted((pa, pb)))), v_full=game.value(game.full),
+                                   answer=game.answer(game.full).text))
+            im = interaction_matrix(game.view(), K)
+            pairs = [(i, j) for i in range(K) for j in range(i + 1, K)]
+            best = max(pairs, key=lambda q: im[q])
+            inter.append(dict(qid=it["id"], order=inst["order"], utility=util, i_ab=float(im[min(pa, pb), max(pa, pb)]),
+                              i_others=float(np.mean([im[q] for q in pairs if set(q) != {pa, pb}])),
+                              top_pair_is_ab=set(best) == {pa, pb},
+                              v_a=game.value((pa,)), v_b=game.value((pb,)), v_ab=game.value(tuple(sorted((pa, pb))))))
+            for method, phis in attributions(game, seed).items():
+                for rep, phi in enumerate(phis):
+                    top2 = set(np.argsort(-phi, kind="stable")[:2].tolist())
+                    hi, lo = max(phi[pa], phi[pb]), min(phi[pa], phi[pb])
+                    first = 0
+                    rows.append(dict(qid=it["id"], order=inst["order"], split=it["split"], utility=util, method=method,
+                                     rep=rep, phi_a=float(phi[pa]), phi_b=float(phi[pb]),
+                                     phi_distractors=float(sum(phi[i] for i in range(K) if i not in (pa, pb))),
+                                     both_top2=top2 == {pa, pb},
+                                     balance=float(lo / hi) if hi > 1e-9 else np.nan,
+                                     a_wins=bool(phi[pa] > phi[pb] + 1e-9),
+                                     first_wins=bool(phi[first] > phi[pb if first == pa else pa] + 1e-9)))
     eng.embedder.save()
-    df, ck = pd.DataFrame(rows), pd.DataFrame(checks)
+    df, ck, ix = pd.DataFrame(rows), pd.DataFrame(checks), pd.DataFrame(inter)
     R = config.RESULTS
     df.to_csv(R / "synergy.csv", index=False)
     ck.to_csv(R / "synergy_checks.csv", index=False)
+    ix.to_csv(R / "synergy_interaction.csv", index=False)
 
     ck["synergistic"] = (ck["v_ab"] - np.maximum(ck["v_a"], ck["v_b"])) >= 0.10
     summ = {"model": gen.model, "k": K, "n_questions": int(ck["qid"].nunique()), "n_instances": len(ck),
@@ -130,15 +148,46 @@ def main():
             "check": {c: round(float(ck[c].mean()), 3) for c in ("v_empty", "v_a", "v_b", "v_ab", "v_full")}
             | {"share_synergistic": round(float(ck["synergistic"].mean()), 3)},
             "methods": {}}
-    for m in METHODS:
-        d = df[df["method"] == m]
-        summ["methods"][m] = {"both_top2": round(float(d["both_top2"].mean()), 3),
-                              "balance": round(float(d["balance"].mean()), 3),
-                              "a_wins": round(float(d["a_wins"].mean()), 3),
-                              "first_wins": round(float(d["first_wins"].mean()), 3),
-                              "mean_phi_a": round(float(d["phi_a"].mean()), 3),
-                              "mean_phi_b": round(float(d["phi_b"].mean()), 3),
-                              "mean_phi_distractors": round(float(d["phi_distractors"].mean()), 3)}
+    def per_method(util):
+        out = {}
+        for m in METHODS:
+            d = df[(df["method"] == m) & (df["utility"] == util)]
+            out[m] = {"both_top2": round(float(d["both_top2"].mean()), 3),
+                      "balance": round(float(d["balance"].mean()), 3),
+                      "a_wins": round(float(d["a_wins"].mean()), 3),
+                      "first_wins": round(float(d["first_wins"].mean()), 3),
+                      "mean_phi_a": round(float(d["phi_a"].mean()), 3),
+                      "mean_phi_b": round(float(d["phi_b"].mean()), 3),
+                      "mean_phi_distractors": round(float(d["phi_distractors"].mean()), 3)}
+        return out
+
+    summ["methods"] = per_method("f1_ref")
+    km = ix[ix["utility"] == "key_match"]
+    summ["key_match"] = {
+        "check": {"v_a": round(float(km["v_a"].mean()), 3), "v_b": round(float(km["v_b"].mean()), 3),
+                  "v_ab": round(float(km["v_ab"].mean()), 3)},
+        "methods": per_method("key_match")}
+    # Strict synergy: neither passage alone gives the value, both together do. In the other cases the LLM
+    # often fills in the link itself from B alone, so B really does deserve more credit there.
+    strict_mask = (km["v_a"] == 0) & (km["v_b"] == 0) & (km["v_ab"] == 1)
+    b_alone = (km["v_a"] == 0) & (km["v_b"] == 1)
+    strict = set(zip(km.loc[strict_mask, "qid"], km.loc[strict_mask, "order"]))
+    is_strict = [(q, o) in strict for q, o in zip(df["qid"], df["order"])]
+    ds = df[is_strict]
+    ixs = ix[[(q, o) in strict for q, o in zip(ix["qid"], ix["order"])]]
+    summ["strict_synergy"] = {
+        "n": int(strict_mask.sum()), "b_alone_enough": int(b_alone.sum()), "of": int(len(km)),
+        "balance": {u: {m: round(float(g["balance"].mean()), 3) for m, g in ds[ds["utility"] == u].groupby("method")}
+                    for u in UTILITIES},
+        "both_top2": {u: {m: round(float(g["both_top2"].mean()), 3)
+                          for m, g in ds[ds["utility"] == u].groupby("method")} for u in UTILITIES},
+        "interaction": {u: {"mean_i_ab": round(float(g["i_ab"].mean()), 3),
+                            "top_pair_is_ab": round(float(g["top_pair_is_ab"].mean()), 3)}
+                        for u, g in ixs.groupby("utility")}}
+    summ["interaction"] = {u: {"mean_i_ab": round(float(g["i_ab"].mean()), 3),
+                               "mean_i_other_pairs": round(float(g["i_others"].mean()), 3),
+                               "top_pair_is_ab": round(float(g["top_pair_is_ab"].mean()), 3)}
+                           for u, g in ix.groupby("utility")}
     (R / "synergy_summary.json").write_text(json.dumps(summ, indent=2), encoding="utf-8")
 
     mlflow.set_tracking_uri(f"sqlite:///{config.ROOT / 'mlflow.db'}")
@@ -148,6 +197,10 @@ def main():
         mlflow.log_metrics({f"check.{a}": b for a, b in summ["check"].items()})
         for m, vals in summ["methods"].items():
             mlflow.log_metrics({f"{m}.{a}": b for a, b in vals.items()})
+        for m, vals in summ["key_match"]["methods"].items():
+            mlflow.log_metrics({f"key_match.{m}.{a}": b for a, b in vals.items()})
+        for u, vals in summ["interaction"].items():
+            mlflow.log_metrics({f"interaction.{u}.{a}": b for a, b in vals.items()})
         mlflow.log_artifact(str(R / "synergy_summary.json"))
 
     from ..figures import fig_synergy
