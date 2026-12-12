@@ -10,12 +10,21 @@ import numpy as np
 import pandas as pd
 
 from .. import config
-from ..attribution import exact_shapley, kernel_shap, leave_one_out, monte_carlo_shapley
+from ..attribution import (
+    beta_shapley,
+    context_cite,
+    exact_shapley,
+    kernel_shap,
+    leave_one_out,
+    monte_carlo_shapley,
+    tmc_shapley,
+)
 from ..detector import alert_metrics, choose_threshold, signals
 from ..metrics import set_prf
 from ..scenarios import build_instances, is_supported
 
-CHEAP = {"loo": None, "monte_carlo": 8, "kernel_shap": 32}
+CHEAP = {"loo": None, "monte_carlo": 8, "kernel_shap": 32, "tmc": 8, "beta_shapley": 2, "context_cite": 32}
+NEW = ("tmc", "beta_shapley", "context_cite")  # methods of Nematov et al. (2025)
 
 
 def run(engine) -> tuple[pd.DataFrame, list[dict]]:
@@ -47,8 +56,15 @@ def run(engine) -> tuple[pd.DataFrame, list[dict]]:
                 ph = leave_one_out(v, k)
             elif name == "monte_carlo":
                 ph = monte_carlo_shapley(v, k, budget, rng)
-            else:
+            elif name == "kernel_shap":
                 ph = kernel_shap(v, k, budget, rng)
+            elif name == "tmc":
+                ph = tmc_shapley(v, k, budget, rng, P["attribution"]["tmc_tolerance"])
+            elif name == "beta_shapley":
+                ab = P["attribution"]["beta"]
+                ph = beta_shapley(v, k, budget, rng, ab["alpha"], ab["beta"])
+            else:
+                ph = context_cite(v, k, budget, rng, P["attribution"]["contextcite_lasso"])
             row[f"{name}_max_phi"] = float(ph.max())
             row[f"{name}_calls"] = v.calls
             det[f"phi_{name}"] = ph.round(5).tolist()
@@ -76,7 +92,8 @@ def summarise_detection(df: pd.DataFrame, label: str = "fabricated") -> dict:
     y = df["fabricated"] if label == "fabricated" else ~df["supported"]
     tune, test = df["split"] == "tune", df["split"] == "test"
     out = {}
-    for sig in ["exact_max_phi", "exact_total", "loo_max_phi", "monte_carlo_max_phi", "kernel_shap_max_phi"]:
+    for sig in ["exact_max_phi", "exact_total", "loo_max_phi", "monte_carlo_max_phi", "kernel_shap_max_phi",
+                "tmc_max_phi", "beta_shapley_max_phi", "context_cite_max_phi"]:
         t = choose_threshold(df.loc[tune, sig], y[tune])
         out[sig] = {"threshold": t, "tune": alert_metrics(df.loc[tune, sig], y[tune], t),
                     "test": alert_metrics(df.loc[test, sig], y[test], t)}
@@ -109,6 +126,9 @@ def _contributors(phi, share: float) -> set[int]:
     return {i for i, x in enumerate(phi) if tot > 0 and x >= share * tot}
 
 
+CITE_METHODS = ("citations_top3", "sim_full", "loo", "monte_carlo", "kernel_shap") + NEW
+
+
 def citation_study(df: pd.DataFrame, details: list[dict], shares=(0.1, 0.2, 0.3)) -> tuple[pd.DataFrame, dict]:
     """Experiment 3: cited sources (top 3 by rank) vs sources that really shaped the answer.
 
@@ -136,7 +156,7 @@ def citation_study(df: pd.DataFrame, details: list[dict], shares=(0.1, 0.2, 0.3)
     for d in items:
         r = dict(qid=d["qid"], split=d["split"], n_true=len(d["used_positions"]),
                  true_source_rank_gt3=any(i >= 3 for i in d["used_positions"]))
-        for name in ("citations_top3", "sim_full", "loo", "monte_carlo", "kernel_shap"):
+        for name in CITE_METHODS:
             p, rc, size, _ = score(d, name, share)
             r[f"{name}_precision"], r[f"{name}_recall"], r[f"{name}_size"] = p, rc, size
         rows.append(r)
@@ -149,7 +169,7 @@ def citation_study(df: pd.DataFrame, details: list[dict], shares=(0.1, 0.2, 0.3)
         "share_true_source_outside_top3": float(c["true_source_rank_gt3"].mean()),
         "mean_true_sources": float(c["n_true"].mean()),
     }
-    for name in ("citations_top3", "sim_full", "loo", "monte_carlo", "kernel_shap"):
+    for name in CITE_METHODS:
         summary[name] = {split: {"precision": float(part[f"{name}_precision"].mean()),
                                  "recall": float(part[f"{name}_recall"].mean()),
                                  "mean_size": float(part[f"{name}_size"].mean())}

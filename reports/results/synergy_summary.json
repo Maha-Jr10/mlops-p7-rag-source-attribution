@@ -1,0 +1,80 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "k": 4,
+  "n_questions": 20,
+  "n_instances": 40,
+  "utility": "f1_ref",
+  "check": {
+    "v_empty": 0.006,
+    "v_a": 0.136,
+    "v_b": 0.305,
+    "v_ab": 0.523,
+    "v_full": 0.51,
+    "share_synergistic": 0.375
+  },
+  "methods": {
+    "exact": {
+      "both_top2": 0.775,
+      "balance": 0.496,
+      "a_wins": 0.3,
+      "first_wins": 0.6,
+      "mean_phi_a": 0.172,
+      "mean_phi_b": 0.302,
+      "mean_phi_distractors": 0.029
+    },
+    "loo": {
+      "both_top2": 0.6,
+      "balance": 0.288,
+      "a_wins": 0.35,
+      "first_wins": 0.45,
+      "mean_phi_a": 0.228,
+      "mean_phi_b": 0.334,
+      "mean_phi_distractors": 0.034
+    },
+    "monte_carlo": {
+      "both_top2": 0.7,
+      "balance": 0.388,
+      "a_wins": 0.385,
+      "first_wins": 0.51,
+      "mean_phi_a": 0.183,
+      "mean_phi_b": 0.294,
+      "mean_phi_distractors": 0.027
+    },
+    "kernel_shap": {
+      "both_top2": 0.56,
+      "balance": 0.29,
+      "a_wins": 0.375,
+      "first_wins": 0.575,
+      "mean_phi_a": 0.145,
+      "mean_phi_b": 0.265,
+      "mean_phi_distractors": 0.094
+    },
+    "tmc": {
+      "both_top2": 0.675,
+      "balance": 0.377,
+      "a_wins": 0.37,
+      "first_wins": 0.5,
+      "mean_phi_a": 0.173,
+      "mean_phi_b": 0.293,
+      "mean_phi_distractors": 0.037
+    },
+    "beta_shapley": {
+      "both_top2": 0.625,
+      "balance": 0.37,
+      "a_wins": 0.25,
+      "first_wins": 0.5,
+      "mean_phi_a": 0.133,
+      "mean_phi_b": 0.297,
+      "mean_phi_distractors": 0.083
+    },
+    "context_cite": {
+      "both_top2": 0.65,
+      "balance": 0.381,
+      "a_wins": 0.37,
+      "first_wins": 0.53,
+      "mean_phi_a": 0.169,
+      "mean_phi_b": 0.292,
+      "mean_phi_distractors": 0.012
+    }
+  }
+}

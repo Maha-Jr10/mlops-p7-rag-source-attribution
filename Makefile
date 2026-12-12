@@ -1,7 +1,7 @@
 # Linux / macOS / Git Bash shortcuts. On Windows PowerShell, run the python commands directly (see README).
 PY ?= python
 
-.PHONY: install test lint all figures notebook demo docker clean
+.PHONY: install test lint all figures notebook demo docker clean synergy logprob
 
 install:
 	$(PY) -m pip install -r requirements.txt && $(PY) -m pip install -e .
@@ -29,3 +29,9 @@ docker:
 
 mlflow:
 	mlflow ui --backend-store-uri sqlite:///mlflow.db
+
+synergy:        ## synergy case on the Groq LLM (needs GROQ_API_KEY in .env, cached after the first run)
+	$(PY) -m ragattr.experiments.synergy
+
+logprob:        ## paper's utility: log-likelihood of the reference with Qwen2.5-0.5B on CPU
+	$(PY) -m ragattr.experiments.logprob

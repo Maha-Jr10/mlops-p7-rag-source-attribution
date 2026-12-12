@@ -1,4 +1,5 @@
-"""Experiment 1: how close are LOO, Monte Carlo and KernelSHAP to exact Shapley, and at what cost.
+"""Experiment 1: how close are LOO, Monte Carlo, KernelSHAP (and TMC-Shapley, Beta Shapley, ContextCite,
+the other methods of Nematov et al. 2025) to exact Shapley, and at what cost.
 
 For every question (healthy system) and k in {4, 6, 8}: exact Shapley (2^k calls) is the reference.
 Every approximation is run with several budgets and 5 seeds; we record Spearman, Kendall, top 1
@@ -10,7 +11,16 @@ import numpy as np
 import pandas as pd
 
 from .. import config
-from ..attribution import exact_shapley, kernel_shap, leave_one_out, monte_carlo_shapley
+from ..attribution import (
+    beta_shapley,
+    beta_shapley_exact,
+    context_cite,
+    exact_shapley,
+    kernel_shap,
+    leave_one_out,
+    monte_carlo_shapley,
+    tmc_shapley,
+)
 from ..metrics import rank_corr, top1_agree
 from ..scenarios import build_instances
 
@@ -46,6 +56,26 @@ def run(engine, utility: str | None = None) -> pd.DataFrame:
                     v = game.view()
                     phi = kernel_shap(v, k, b_eff, np.random.default_rng(seed + 1000 * r + b))
                     record("kernel_shap", b_eff, r, phi, v.calls)
+            A = P["attribution"]
+            for m in A["mc_permutations"]:
+                for r in range(reps):
+                    v = game.view()
+                    phi = tmc_shapley(v, k, m, np.random.default_rng(seed + 1000 * r + m), A["tmc_tolerance"])
+                    record("tmc", m, r, phi, v.calls)
+            ab = A["beta"]
+            v = game.view()
+            record("beta_exact", 2 ** k, 0, beta_shapley_exact(v, k, ab["alpha"], ab["beta"]), v.calls)
+            for sp in A["beta_samples"]:
+                for r in range(reps):
+                    v = game.view()
+                    phi = beta_shapley(v, k, sp, np.random.default_rng(seed + 1000 * r + sp), ab["alpha"], ab["beta"])
+                    record("beta_shapley", sp, r, phi, v.calls)
+            for b_eff in sorted({min(b, 2 ** k) for b in A["contextcite_budgets"]}):
+                for r in range(reps):
+                    v = game.view()
+                    phi = context_cite(v, k, b_eff, np.random.default_rng(seed + 1000 * r + b_eff),
+                                       A["contextcite_lasso"])
+                    record("context_cite", b_eff, r, phi, v.calls)
     engine.embedder.save()
     return pd.DataFrame(rows)
 

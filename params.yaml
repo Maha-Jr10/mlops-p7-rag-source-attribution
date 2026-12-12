@@ -22,6 +22,12 @@ attribution:
   mc_permutations: [1, 2, 4, 8, 16, 32]
   kernel_budgets: [8, 16, 32, 64, 128]
   repeats: 5                 # random seeds per stochastic method
+  # Methods compared in Nematov et al. (2025), added on top of the subject's methods
+  tmc_tolerance: 0.05        # TMC-Shapley: stop a permutation once v(S) is within 5% of v(N)
+  beta: {alpha: 16, beta: 1} # Beta Shapley weights, Beta(16, 1) favours small coalitions
+  beta_samples: [1, 2, 4, 8] # Beta Shapley: sampled coalitions per passage
+  contextcite_budgets: [8, 16, 32, 64, 128]  # ContextCite: random ablations
+  contextcite_lasso: 0.001   # ContextCite: Lasso penalty
   contrib_shares: [0.1, 0.2, 0.3]  # a passage contributes if phi >= share * total (share picked on tune)
 
 detection:

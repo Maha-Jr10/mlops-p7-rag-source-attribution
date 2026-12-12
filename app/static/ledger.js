@@ -3,7 +3,7 @@
 // chat. Input: the JSON of /api/ask or /api/attribute (computed live by the server).
 window.Check = (() => {
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const METHOD = { exact: "Exact Shapley", loo: "Leave One Out", monte_carlo: "Monte Carlo", kernel_shap: "KernelSHAP" };
+  const METHOD = { exact: "Exact Shapley", loo: "Leave One Out", monte_carlo: "Monte Carlo", kernel_shap: "KernelSHAP", tmc: "TMC-Shapley", context_cite: "ContextCite" };
   const USED = 0.2;      // a page "shaped" the answer when it holds at least 20% of the positive contribution
   const SHOWN = 0.05;    // pages under 5% are grouped into "Other pages"
 
@@ -92,7 +92,7 @@ window.Check = (() => {
           <dt>Source support</dt><dd>${d.total.toFixed(3)} (alert below ${d.threshold.toFixed(2)}${d.calibrated === false ? ", not tuned for this model yet" : ""})</dd>
           <dt>Method</dt><dd>${METHOD[d.method] || d.method}, ${d.calls} ${d.generator === "llm" ? "LLM calls" : "generator calls"}${d.method !== "exact" ? ` (exact needs ${d.exact_calls})` : ""}, ${d.ms >= 1000 ? `${(d.ms / 1000).toFixed(1)} s` : `${d.ms} ms`}</dd>
           ${d.method !== "exact" && d.spearman_vs_exact !== null && d.spearman_vs_exact !== undefined ? `<dt>Agreement with exact</dt><dd>Spearman ${d.spearman_vs_exact}, top page ${d.top_agrees ? "the same" : "different"}</dd>` : ""}
-          ${Math.abs(gap) > 0.0005 ? `<dt>Not allocated</dt><dd>${gap.toFixed(3)}: ${METHOD[d.method]} values do not add up to the source support, unlike Shapley values.</dd>` : ""}
+          ${Math.abs(gap) > 0.0005 ? `<dt>Not allocated</dt><dd>${gap.toFixed(3)}: ${METHOD[d.method]} values do not add up to the source support, unlike exact Shapley values.</dd>` : ""}
         </dl>
         <p>A page's Shapley value is its average effect on the answer over every combination of the other pages. The values add up to the source support.</p>
       </details>`;

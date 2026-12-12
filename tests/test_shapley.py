@@ -96,3 +96,50 @@ def test_call_counting():
     v2 = g.view()
     leave_one_out(v2, 5)
     assert v2.calls == 6
+
+
+# ---- Methods from Nematov et al. (2025): TMC-Shapley, Beta Shapley, ContextCite
+
+def test_tmc_without_truncation_equals_monte_carlo():
+    from ragattr.attribution import tmc_shapley
+    g = TableGame(5, redundant)
+    a = tmc_shapley(g.view(), 5, 20, np.random.default_rng(4), tolerance=0.0)
+    b = monte_carlo_shapley(g.view(), 5, 20, np.random.default_rng(4))
+    assert np.allclose(a, b)
+
+
+def test_tmc_truncation_saves_calls_and_keeps_redundant_credit():
+    from ragattr.attribution import tmc_shapley
+    g = TableGame(6, redundant)
+    v_full, v_tmc = g.view(), g.view()
+    monte_carlo_shapley(v_full, 6, 30, np.random.default_rng(2))
+    phi = tmc_shapley(v_tmc, 6, 30, np.random.default_rng(2), tolerance=0.05)
+    assert v_tmc.calls < v_full.calls
+    assert phi[0] > 0.3 and phi[1] > 0.3 and abs(phi[3]) < 1e-9
+
+
+def test_beta_one_one_is_shapley():
+    from ragattr.attribution import beta_shapley_exact
+    g = TableGame(5, redundant)
+    assert np.allclose(beta_shapley_exact(g.view(), 5, alpha=1, beta=1), exact_shapley(g.view(), 5))
+
+
+def test_beta_weights_favour_small_coalitions():
+    from ragattr.attribution.beta_shapley import size_weights
+    w = size_weights(8, 16, 1)
+    assert w.sum() == pytest.approx(1.0) and w[0] > w[-1] and np.all(np.diff(w) < 0)
+
+
+def test_beta_sampled_close_to_exact():
+    from ragattr.attribution import beta_shapley, beta_shapley_exact
+    g = TableGame(5, redundant)
+    exact = beta_shapley_exact(g.view(), 5)
+    approx = beta_shapley(g.view(), 5, 400, np.random.default_rng(0))
+    assert np.allclose(exact, approx, atol=0.05)
+
+
+def test_context_cite_recovers_additive_weights():
+    from ragattr.attribution import context_cite
+    g = TableGame(5, additive)
+    phi = context_cite(g.view(), 5, 32, np.random.default_rng(0), lam=1e-6)
+    assert np.allclose(phi, WEIGHTS, atol=1e-3)

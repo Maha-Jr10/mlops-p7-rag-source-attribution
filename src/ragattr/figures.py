@@ -22,8 +22,13 @@ GRID = "#E3E1DC"
 TEAL = "#00A88C"
 ORANGE = "#FF5C2E"
 BLUE = "#1D4ED8"
-METHOD_COLORS = {"loo": ORANGE, "monte_carlo": TEAL, "kernel_shap": BLUE}
-METHOD_NAMES = {"loo": "Leave One Out", "monte_carlo": "Monte Carlo", "kernel_shap": "KernelSHAP"}
+PURPLE = "#7C3AED"
+GOLD = "#C98A00"
+PINK = "#DB2777"
+METHOD_COLORS = {"loo": ORANGE, "monte_carlo": TEAL, "kernel_shap": BLUE, "tmc": PURPLE, "beta_shapley": GOLD,
+                 "context_cite": PINK}
+METHOD_NAMES = {"loo": "Leave One Out", "monte_carlo": "Monte Carlo", "kernel_shap": "KernelSHAP",
+                "tmc": "TMC-Shapley", "beta_shapley": "Beta Shapley (16, 1)", "context_cite": "ContextCite"}
 
 
 def _style():
@@ -35,22 +40,96 @@ def _style():
     })
 
 
+GROUPS = {"Subject's methods": ("loo", "monte_carlo", "kernel_shap"),
+          "Added from the paper": ("tmc", "context_cite", "beta_shapley")}
+
+
+def _plot_methods(ax, part, k):
+    """Every method drawn the same way; Beta Shapley's line ends at its exact value (all 2^k coalitions)."""
+    for methods in GROUPS.values():
+        for m in methods:
+            d = part[part["method"] == m].sort_values("calls")
+            if m == "beta_shapley":
+                d = pd.concat([d, part[part["method"] == "beta_exact"]])
+            ax.plot(d["calls"], d["spearman"], marker="o", ms=3.5, lw=1.6, color=METHOD_COLORS[m])
+    ax.axvline(2 ** k, color=MUTED, lw=0.8, ls="--")
+    ax.plot([2 ** k], [1.0], marker="o", ms=6, color=INK, ls="none", zorder=5)
+    ax.set_xscale("log", base=2)
+    ax.set_ylim(0, 1.06)
+
+
+def _group_legends(fig_or_ax, anchors, **kw):
+    from matplotlib.lines import Line2D
+    for (title, methods), anchor in zip(GROUPS.items(), anchors):
+        handles = [Line2D([], [], color=METHOD_COLORS[m], marker="o", ms=4, lw=1.8) for m in methods]
+        leg = fig_or_ax.legend(handles, [METHOD_NAMES[m] for m in methods], title=title, fontsize=7.5,
+                               title_fontsize=7.5, alignment="left", bbox_to_anchor=anchor, **kw)
+        if hasattr(fig_or_ax, "add_artist"):
+            fig_or_ax.add_artist(leg)
+    return fig_or_ax
+
+
 def fig_fidelity(summary: pd.DataFrame, out):
+    """Figure 1: every approximation against exact Shapley, for k = 4, 6 and 8."""
+    from matplotlib.lines import Line2D
     ks = sorted(summary["k"].unique())
     fig, axes = plt.subplots(1, len(ks), figsize=(3.3 * len(ks), 3.0), sharey=True)
     for ax, k in zip(axes, ks):
-        part = summary[summary["k"] == k]
-        for m in ("loo", "monte_carlo", "kernel_shap"):
-            d = part[part["method"] == m].sort_values("calls")
-            ax.plot(d["calls"], d["spearman"], marker="o", ms=4, lw=1.8, color=METHOD_COLORS[m], label=METHOD_NAMES[m])
-        ax.axvline(2 ** k, color=MUTED, lw=0.8, ls="--")
+        _plot_methods(ax, summary[summary["k"] == k], k)
         ax.text(2 ** k, 0.05, f" exact = {2 ** k} calls", color=MUTED, fontsize=8, rotation=90, va="bottom")
-        ax.set_xscale("log", base=2)
         ax.set_title(f"k = {k} passages")
         ax.set_xlabel("generator calls (log scale)")
-        ax.set_ylim(0, 1.02)
     axes[0].set_ylabel("Spearman vs exact Shapley")
-    axes[-1].legend(loc="lower right", fontsize=8)
+    ref = Line2D([], [], color=INK, marker="o", ms=6, ls="none")
+    legs = []
+    for (title, methods), x in zip(GROUPS.items(), (0.14, 0.40)):
+        handles = [Line2D([], [], color=METHOD_COLORS[m], marker="o", ms=4, lw=1.8) for m in methods]
+        legs.append(fig.legend(handles, [METHOD_NAMES[m] for m in methods], title=title, fontsize=7.5,
+                               title_fontsize=7.5, loc="upper left", bbox_to_anchor=(x, -0.05), alignment="left"))
+    legs.append(fig.legend([ref], ["Exact Shapley (reference)"], fontsize=7.5, loc="upper left",
+                           bbox_to_anchor=(0.66, -0.085)))
+    for leg in legs[:-1]:
+        fig.add_artist(leg)
+    fig.savefig(out)
+    plt.close(fig)
+
+
+def fig_paper_methods(summary: pd.DataFrame, out, k: int = 8):
+    """All six approximations at one k (used on the slides)."""
+    fig, ax = plt.subplots(figsize=(6.4, 3.2))
+    _plot_methods(ax, summary[summary["k"] == k], k)
+    ax.annotate("Exact Shapley (reference)", (2 ** k, 1.0), xytext=(-8, 0), textcoords="offset points",
+                fontsize=8, color=INK, ha="right", va="center")
+    ax.set_xlabel(f"generator calls (log scale), k = {k}")
+    ax.set_ylabel("Spearman vs exact Shapley")
+    _group_legends(ax, ((0.42, 0.02), (0.72, 0.02)), loc="lower left")
+    fig.savefig(out)
+    plt.close(fig)
+
+
+def fig_synergy(summary: dict, out):
+    """Synergy case: mean credit given to passage A (the link), passage B (holds the final value), distractors."""
+    _style()
+    names = ["exact", "monte_carlo", "tmc", "kernel_shap", "context_cite", "beta_shapley", "loo"]
+    labels = ["Exact Shapley", "Monte Carlo (2)", "TMC (2)", "KernelSHAP (8)", "ContextCite (8)",
+              "Beta Shapley (16, 1)", "Leave One Out"]
+    M = summary["methods"]
+    a = [M[n]["mean_phi_a"] for n in names]
+    b = [M[n]["mean_phi_b"] for n in names]
+    d = [M[n]["mean_phi_distractors"] for n in names]
+    fig, ax = plt.subplots(figsize=(6.4, 3.0))
+    y = np.arange(len(names))
+    ax.barh(y - 0.26, a, height=0.24, color=INK, label="A: links the question to B")
+    ax.barh(y, b, height=0.24, color=TEAL, label="B: holds the final value")
+    ax.barh(y + 0.26, d, height=0.24, color=MUTED, label="two distractors")
+    for i, n in enumerate(names):
+        ax.text(max(a[i], b[i], d[i]) + 0.01, i, f"balance {M[n]['balance']:.2f}", va="center", fontsize=7.5,
+                color=INK)
+    ax.set_yticks(y, labels)
+    ax.invert_yaxis()
+    ax.set_xlabel("mean attribution (token F1 to the reference answer)")
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="upper left", bbox_to_anchor=(0, 1.18), fontsize=7.5, ncol=3)
     fig.savefig(out)
     plt.close(fig)
 
@@ -93,11 +172,13 @@ def fig_threshold_curve(curves: dict, chosen: float, out):
 
 
 def fig_citations(summary: dict, out):
-    names = ["citations_top3", "sim_full", "monte_carlo", "kernel_shap", "loo"]
-    labels = ["Cited (top 3 by rank)", "Exact Shapley", "Monte Carlo (8 perm.)", "KernelSHAP (32)", "Leave One Out"]
+    names = ["citations_top3", "sim_full", "monte_carlo", "tmc", "kernel_shap", "context_cite", "beta_shapley", "loo"]
+    labels = ["Cited (top 3 by rank)", "Exact Shapley", "Monte Carlo (8 perm.)", "TMC-Shapley (8 perm.)",
+              "KernelSHAP (32)", "ContextCite (32)", "Beta Shapley (2 per page)", "Leave One Out"]
+    names, labels = zip(*[(n, lab) for n, lab in zip(names, labels) if n in summary])
     prec = [summary[n]["all"]["precision"] for n in names]
     rec = [summary[n]["all"]["recall"] for n in names]
-    fig, ax = plt.subplots(figsize=(6.4, 2.8))
+    fig, ax = plt.subplots(figsize=(6.4, 0.42 * len(names) + 0.8))
     y = np.arange(len(names))
     ax.barh(y - 0.19, prec, height=0.34, color=INK, label="precision")
     ax.barh(y + 0.19, rec, height=0.34, color=TEAL, label="recall")
@@ -143,6 +224,8 @@ def make_all():
     F.mkdir(parents=True, exist_ok=True)
     fid = pd.read_csv(R / "fidelity_summary.csv")
     fig_fidelity(fid, F / "fig1_fidelity.png")
+    if "tmc" in set(fid["method"]):
+        fig_paper_methods(fid, F / "fig7_paper_methods.png")
     det = pd.read_csv(R / "detection.csv")
     summ = json.loads((R / "detection_summary.json").read_text())
     fig_signal_distribution(det, summ["exact_total"]["threshold"], F / "fig2_signal_by_scenario.png")

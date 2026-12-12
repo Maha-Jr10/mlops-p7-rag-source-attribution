@@ -1,0 +1,123 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "k": 4,
+  "n_questions": 50,
+  "n_gold_in_k": 49,
+  "mean_v_empty": -73.151,
+  "mean_v_full": -26.315,
+  "top1_is_gold": {
+    "logprob": 1.0,
+    "sim_ref": 0.959,
+    "sim_full": 0.857
+  },
+  "spearman_logprob_vs": {
+    "sim_ref": 0.636,
+    "sim_full": 0.56
+  },
+  "fidelity": [
+    {
+      "method": "beta_shapley",
+      "budget": 1,
+      "calls": 5.0,
+      "spearman": 0.936,
+      "kendall": 0.904,
+      "top1": 1.0
+    },
+    {
+      "method": "beta_shapley",
+      "budget": 2,
+      "calls": 6.6,
+      "spearman": 0.881,
+      "kendall": 0.837,
+      "top1": 0.96
+    },
+    {
+      "method": "context_cite",
+      "budget": 8,
+      "calls": 8.0,
+      "spearman": 0.865,
+      "kendall": 0.811,
+      "top1": 0.96
+    },
+    {
+      "method": "context_cite",
+      "budget": 12,
+      "calls": 12.0,
+      "spearman": 0.944,
+      "kendall": 0.911,
+      "top1": 0.98
+    },
+    {
+      "method": "kernel_shap",
+      "budget": 8,
+      "calls": 8.0,
+      "spearman": 0.671,
+      "kendall": 0.616,
+      "top1": 0.796
+    },
+    {
+      "method": "kernel_shap",
+      "budget": 12,
+      "calls": 12.0,
+      "spearman": 0.914,
+      "kendall": 0.875,
+      "top1": 0.98
+    },
+    {
+      "method": "loo",
+      "budget": 5,
+      "calls": 5.0,
+      "spearman": 0.74,
+      "kendall": 0.667,
+      "top1": 0.98
+    },
+    {
+      "method": "monte_carlo",
+      "budget": 1,
+      "calls": 5.0,
+      "spearman": 0.79,
+      "kendall": 0.715,
+      "top1": 0.824
+    },
+    {
+      "method": "monte_carlo",
+      "budget": 2,
+      "calls": 8.0,
+      "spearman": 0.868,
+      "kendall": 0.815,
+      "top1": 0.972
+    },
+    {
+      "method": "monte_carlo",
+      "budget": 4,
+      "calls": 11.2,
+      "spearman": 0.882,
+      "kendall": 0.836,
+      "top1": 0.968
+    },
+    {
+      "method": "tmc",
+      "budget": 1,
+      "calls": 4.848,
+      "spearman": 0.789,
+      "kendall": 0.711,
+      "top1": 0.824
+    },
+    {
+      "method": "tmc",
+      "budget": 2,
+      "calls": 6.976,
+      "spearman": 0.871,
+      "kendall": 0.816,
+      "top1": 0.956
+    },
+    {
+      "method": "tmc",
+      "budget": 4,
+      "calls": 10.068,
+      "spearman": 0.87,
+      "kendall": 0.823,
+      "top1": 0.968
+    }
+  ]
+}

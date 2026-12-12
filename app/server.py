@@ -25,7 +25,14 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from ragattr import config
-from ragattr.attribution import exact_shapley, kernel_shap, leave_one_out, monte_carlo_shapley
+from ragattr.attribution import (
+    context_cite,
+    exact_shapley,
+    kernel_shap,
+    leave_one_out,
+    monte_carlo_shapley,
+    tmc_shapley,
+)
 from ragattr.engine import build_engine
 from ragattr.game import AnswerGame
 from ragattr.llm import GroqGenerator, groq_available, is_refusal
@@ -144,6 +151,10 @@ def _run_method(game: AnswerGame, method: str, k: int):
         phi = monte_carlo_shapley(v, k, 8, rng)
     elif method == "kernel_shap":
         phi = kernel_shap(v, k, min(32, 2 ** k), rng)
+    elif method == "tmc":            # Nematov et al. (2025): Monte Carlo that stops once the answer is complete
+        phi = tmc_shapley(v, k, 8, rng, config.params()["attribution"]["tmc_tolerance"])
+    elif method == "context_cite":   # random ablations + Lasso surrogate
+        phi = context_cite(v, k, min(32, 2 ** k), rng, config.params()["attribution"]["contextcite_lasso"])
     else:
         raise HTTPException(400, "unknown method")
     return phi, v.calls

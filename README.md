@@ -13,6 +13,8 @@ alert when no passage carries the answer, and checks whether the displayed citat
 | Hallucination alert, `v(N) - v(empty) < 0.58` | 8% false positives, 9% false negatives |
 | Citations by rank (top 3) vs real sources | precision 0.37 |
 | Sources with at least 20% of the Shapley contribution | precision 0.95, recall 0.95 |
+| TMC-Shapley, 8 permutations (paper's method) | Spearman 0.85 like Monte Carlo, in 32 calls instead of 49 |
+| Paper's utility (log-likelihood, Qwen2.5-0.5B, k = 4) | top passage is the gold one for 49/49 questions (cosine: 47/49) |
 
 The work follows the five points of the subject: (1) 50 questions with k = 8 passages, (2) an answer measure with
 Leave One Out, Monte Carlo and KernelSHAP, (3) exact Shapley as the reference (rank correlation and generator calls),
@@ -37,9 +39,9 @@ copy it to `models/all-MiniLM-L6-v2/` (it is used first when present).
 ## Rerun everything
 
 ```bash
-python -m ragattr.run_all        # 3 experiments, results in reports/results, figures in reports/figures (~20 s on CPU)
+python -m ragattr.run_all        # 3 experiments + the paper's extra methods, results in reports/results, figures in reports/figures (about 1 min on CPU)
 dvc repro                        # same, but only when data, code or params.yaml changed
-pytest -q                        # 15 tests: Shapley axioms, determinism, cache, scenarios
+pytest -q                        # 21 tests: Shapley axioms, determinism, cache, scenarios, new methods
 jupyter nbconvert --to notebook --execute --inplace notebooks/rapport_attribution.ipynb
 mlflow ui --backend-store-uri sqlite:///mlflow.db   # browse the runs
 ```
@@ -56,7 +58,7 @@ uvicorn app.server:app
 **Source check** (`/`): ask any question or pick one of the six demo cases. The page shows the verdict
 (supported, outdated source, not supported), the answer with the number of the page each sentence comes from, the
 source support score `v(N) - v(empty)` against the alert line, and a bar chart of each page's Shapley share. Method
-(exact, LOO, Monte Carlo, KernelSHAP) and k can be switched live. `#healthy`, `#stale`, `#oos` and the other case
+(exact, LOO, Monte Carlo, KernelSHAP, TMC-Shapley, ContextCite) and k can be switched live. `#healthy`, `#stale`, `#oos` and the other case
 ids in the URL open a case directly.
 
 **Support chat** (`/chat`, needs a Groq key, see below): a support conversation where every reply is checked the
@@ -89,9 +91,10 @@ params.yaml                 every setting (k, generator thresholds, budgets, see
 dvc.yaml                    pipeline: data + code + params -> results, metrics, figures
 src/ragattr/
   corpus.py retriever.py generator.py embed.py game.py utility.py
-  attribution/              exact.py loo.py monte_carlo.py kernel_shap.py
+  attribution/              exact.py loo.py monte_carlo.py kernel_shap.py tmc.py beta_shapley.py context_cite.py
   scenarios.py detector.py metrics.py
-  experiments/              fidelity.py detection.py (alert + citations) llm_bonus.py (Ollama, optional)
+  experiments/              fidelity.py detection.py (alert + citations) llm_calibration.py synergy.py logprob.py
+                            llm_bonus.py (Ollama, optional)
   run_all.py figures.py
 app/                        FastAPI server + static UI (no framework)
 notebooks/                  commented notebook (French)
@@ -126,6 +129,37 @@ no-document and out of scope instances, threshold picked on tune. On test, 85% o
 document are flagged (not covered or alert) for 15% false alarms on backed replies. Results in
 `reports/results/llm_calibration.json`; the server uses that threshold when it was computed for the current model.
 
+## Extensions from Nematov et al. (2025)
+
+The reference paper compares more methods and one more case than the subject asks for. All of them are
+in the repo, with results in `reports/results/` and runs in MLflow.
+
+**Three more attribution methods** (`src/ragattr/attribution/`, run by `run_all` in experiments 1 to 3):
+
+* `tmc.py`, **TMC-Shapley** (Ghorbani and Zou 2019): Monte Carlo that stops a permutation as soon as
+  v(S) is within 5% of v(N). At k = 8, 8 permutations reach Spearman 0.85 in 32 calls instead of 49.
+* `beta_shapley.py`, **Beta Shapley** (Kwon and Zou 2022): weights small coalitions more, Beta(16, 1).
+  It is a different value (exact Beta vs exact Shapley: Spearman 0.93) and it gives up efficiency, so
+  its citations are worse (precision 0.73) and it cannot carry the total contribution alert.
+* `context_cite.py`, **ContextCite** (Cohen-Wang et al. 2024): random ablations plus a Lasso
+  surrogate. Close to KernelSHAP: 0.77 at 32 ablations (KernelSHAP 0.76), citations precision 0.92.
+
+**Synergy case on the real LLM** (`python -m ragattr.experiments.synergy`, needs `GROQ_API_KEY`):
+20 fictional two-hop questions (`data/synergy/synergy.jsonl`) where passage A links the question to
+passage B, which holds the value. k = 4, both orders (A first, B first), exact Shapley = 640 cached
+Groq calls. Exact Shapley ranks A and B as the top two in 78% of instances, but B gets 0.30 against
+0.17 for A (balance 0.50, 1 would be an equal split): like the paper, the passage holding the final
+value takes most of the credit. Cheap methods drift further (balance 0.29 to 0.39). Small position
+effect: the passage in first place wins 60% of the time.
+
+**The paper's utility** (`python -m ragattr.experiments.logprob`, downloads Qwen2.5-0.5B-Instruct,
+about 1 GB, CPU, about 15 minutes the first time): v(S) = log-likelihood of the reference answer
+with teacher forcing. At k = 4 on the 50 questions, the top passage is the gold passage for 49/49
+questions where it was retrieved (sim_ref: 0.96, sim_full: 0.86). Cheap methods stay close to exact
+(ContextCite 12 ablations 0.94, KernelSHAP 12 coalitions 0.91, Monte Carlo 4 permutations 0.88).
+
+`make synergy`, `make logprob` and `dvc repro` (stages `synergy` and `logprob`) do the same.
+
 ## Optional: a real LLM (Ollama, offline script)
 
 ```bash
@@ -139,4 +173,6 @@ The extractive generator is a controlled lab where provenance is known; with an 
 Embedding similarity is a coarse utility. Shapley says where an answer came from, not whether that source is right:
 an outdated or off topic passage that was used is "well attributed".
 
-Reference: Nematov et al., *Source Attribution in Retrieval-Augmented Generation*, arXiv:2507.04480, 2025.
+References: Nematov et al., *Source Attribution in Retrieval-Augmented Generation*, arXiv:2507.04480, 2025.
+Ghorbani and Zou, *Data Shapley*, ICML 2019. Kwon and Zou, *Beta Shapley*, AISTATS 2022.
+Cohen-Wang et al., *ContextCite: Attributing Model Generation to Context*, NeurIPS 2024.

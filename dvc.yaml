@@ -29,3 +29,37 @@ stages:
           cache: false
       - reports/figures:
           cache: false
+
+  # Methods and scenarios of Nematov et al. (2025). Both need the network the first time
+  # (Groq key in .env, Qwen model from HuggingFace), then rerun for free from the disk caches.
+  synergy:
+    cmd: python -m ragattr.experiments.synergy
+    deps:
+      - data/synergy/synergy.jsonl
+      - data/corpus/faq.jsonl
+      - src/ragattr/experiments/synergy.py
+      - src/ragattr/attribution
+    params:
+      - attribution
+      - llm
+    metrics:
+      - reports/results/synergy_summary.json:
+          cache: false
+    outs:
+      - reports/results/synergy.csv:
+          cache: false
+  logprob:
+    cmd: python -m ragattr.experiments.logprob
+    deps:
+      - data/questions/questions.jsonl
+      - data/corpus/faq.jsonl
+      - src/ragattr/experiments/logprob.py
+      - src/ragattr/attribution
+    params:
+      - attribution
+    metrics:
+      - reports/results/logprob_summary.json:
+          cache: false
+    plots:
+      - reports/results/logprob_fidelity_summary.csv:
+          cache: false

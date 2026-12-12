@@ -1,0 +1,41 @@
+qid,order,split,v_empty,v_a,v_b,v_ab,v_full,answer
+SY01,a_first,tune,0.0,0.0,0.0,1.0,0.6363636363636364,"The Starter Website package costs 500 USD, which is 5,000 MAD at the 10 MAD per dollar rate."
+SY01,b_first,tune,0.0,0.0,0.0,0.6363636363636364,0.7368421052631579,"The Starter Website package costs 500 USD, which is 5,000 MAD at the current rate."
+SY02,a_first,test,0.0,0.29629629629629634,0.5,0.5,0.46153846153846156,"Growth plan clients receive their first progress report after the first 10‑day sprint, i.e., ten working days after kickoff."
+SY02,b_first,test,0.0,0.29629629629629634,0.5,0.5,0.46153846153846156,"Growth plan clients receive their first progress report after the first 10‑day sprint, i.e., ten working days after kickoff."
+SY03,a_first,tune,0.0,0.1,0.30769230769230765,0.30769230769230765,0.19354838709677416,"Smartara doesn’t assign account managers; you work directly with the founders. For Banjul clients, the West Africa desk handles matters. Feel free to reach out if you need more details."
+SY03,b_first,tune,0.0,0.1,0.30769230769230765,0.30769230769230765,0.0,Smartara doesn’t assign account managers; you work directly with the founders building your solution.
+SY04,a_first,test,0.0,0.0,0.1,0.7272727272727273,0.7272727272727273,The Brand Kit includes three free revision rounds.
+SY04,b_first,test,0.0,0.0,0.1,0.7272727272727273,0.5333333333333333,"The Brand Kit, being part of the Design tier, includes three free revision rounds."
+SY05,a_first,tune,0.0,0.1739130434782609,0.1818181818181818,0.6666666666666666,0.5714285714285714,The first reply on the Pro support plan is typically within two hours.
+SY05,b_first,tune,0.0,0.1739130434782609,0.1818181818181818,0.6666666666666666,0.5333333333333333,The first reply on a Pro support plan ticket is typically within two hours.
+SY06,a_first,test,0.0,0.25,0.0,0.33333333333333326,0.5454545454545454,"You’ll need to pay for at least three months up front, which at $80 per month totals $240."
+SY06,b_first,test,0.0,0.25,0.0,0.3157894736842105,0.4,"You’ll need to pay for at least three months up front, which is $80 × 3 = $240."
+SY07,a_first,tune,0.0,0.0,0.2,0.22222222222222224,0.22222222222222224,The mobile app template is written in Kotlin.
+SY07,b_first,tune,0.0,0.0,0.2,0.2,0.22222222222222224,The mobile app template is written in Kotlin.
+SY08,a_first,test,0.0,0.17391304347826086,0.46153846153846156,0.5,0.5,Your Analytics Dashboard data is deleted 90 days after you cancel.
+SY08,b_first,test,0.0,0.17391304347826086,0.46153846153846156,0.5,0.5,Your Analytics Dashboard data is deleted 90 days after you cancel.
+SY09,a_first,tune,0.0,0.15384615384615383,0.6153846153846153,0.5882352941176471,0.5882352941176471,"NGOs receive the Impact discount, which takes 25 % off any website package."
+SY09,b_first,tune,0.0,0.15384615384615383,0.6153846153846153,0.6153846153846153,0.6666666666666666,"NGOs receive the Impact discount, which takes 25 percent off any website package."
+SY10,a_first,test,0.0,0.0,0.5,0.4444444444444445,0.4,Meetings for clients in Fes are scheduled in the GMT+1 time zone.
+SY10,b_first,test,0.0,0.0,0.5,0.5,0.5,Meetings for clients in Fes are scheduled in GMT+1.
+SY11,a_first,tune,0.0,0.16666666666666666,0.25,0.375,0.25,"A Blueprint project is staffed by a single Squad, which includes four members."
+SY11,b_first,tune,0.0,0.16666666666666666,0.25,0.5,0.375,"A Blueprint project is staffed by a single Squad, which includes four people."
+SY12,a_first,test,0.0,0.0,0.5454545454545454,0.6666666666666666,0.5454545454545454,You can pay for the Growth plan with a credit/debit card or a bank transfer.
+SY12,b_first,test,0.0,0.0,0.5454545454545454,0.5454545454545454,0.5454545454545454,You can pay for the Growth plan with a credit/debit card or a bank transfer.
+SY13,a_first,tune,0.0,0.4444444444444444,0.25,0.4705882352941177,0.3809523809523809,"You’d pay a 30 % deposit, which on a $6,000 project is $1,800, with the remaining $4,200 due on delivery."
+SY13,b_first,tune,0.0,0.4444444444444444,0.25,0.4705882352941177,0.3809523809523809,"You’d pay a 30 % deposit, which on a $6,000 project is $1,800. The remaining $4,200 is due on delivery."
+SY14,a_first,test,0.0,0.4615384615384615,0.3333333333333333,0.5263157894736842,0.5263157894736842,"The AI Document Processing service runs on Cluster Atlas‑2, which is hosted in a data centre in Frankfurt, Germany."
+SY14,b_first,test,0.0,0.4615384615384615,0.3333333333333333,0.5263157894736842,0.5555555555555556,"AI Document Processing runs on Cluster Atlas‑2, which is hosted in a data centre in Frankfurt, Germany."
+SY15,a_first,tune,0.0,0.2,0.2,0.6666666666666666,0.6666666666666666,The AI Client System includes six hours of live training.
+SY15,b_first,tune,0.0,0.2,0.2,0.6666666666666666,0.47058823529411764,"The AI Client System includes the Plus onboarding pack, which provides six hours of live training."
+SY16,a_first,test,0.0,0.0,0.6,0.5454545454545454,0.5454545454545454,A delivered website is covered by the standard warranty for 60 days from delivery.
+SY16,b_first,test,0.0,0.0,0.6,0.5454545454545454,0.6,The website is covered by the standard warranty for 60 days from delivery.
+SY17,a_first,tune,0.125,0.2,0.6,0.6666666666666666,0.6,All code for SmartMarket is reviewed by the Platform Quality team.
+SY17,b_first,tune,0.125,0.2,0.6,0.3157894736842105,0.5454545454545454,The Platform Quality team reviews all code written for SmartMarket.
+SY18,a_first,test,0.0,0.09090909090909091,0.0,0.6,0.7499999999999999,"AI Automation Basic includes 10,000 API calls per month."
+SY18,b_first,test,0.0,0.09090909090909091,0.0,0.7499999999999999,0.6,"AI Automation Basic includes the Bronze quota, which provides 10,000 API calls per month."
+SY19,a_first,tune,0.0,0.0,0.125,0.6666666666666666,0.8571428571428571,You can cancel it with 30 days’ notice.
+SY19,b_first,tune,0.0,0.0,0.125,0.5,0.6,You can cancel the Pro support plan with 30 days’ notice.
+SY20,a_first,test,0.0,0.0,0.3333333333333333,0.3333333333333333,0.5263157894736842,"Invoices for clients in The Gambia are issued through the Dakar billing entity, which uses Zoho Books to send them."
+SY20,b_first,test,0.0,0.0,0.3333333333333333,0.3333333333333333,0.6666666666666666,"The Dakar billing entity issues those invoices, and it does so through Zoho Books."

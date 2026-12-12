@@ -42,7 +42,10 @@ def main():
         mlflow.log_params({"k_values": P["retrieval"]["k_fidelity"], "utility": P["attribution"]["utility"],
                            "mc_permutations": P["attribution"]["mc_permutations"],
                            "kernel_budgets": P["attribution"]["kernel_budgets"], "repeats": P["attribution"]["repeats"],
-                           "seed": P["seed"], "embedding": P["embedding"]["model"]})
+                           "seed": P["seed"], "embedding": P["embedding"]["model"],
+                           "tmc_tolerance": P["attribution"]["tmc_tolerance"], "beta": P["attribution"]["beta"],
+                           "beta_samples": P["attribution"]["beta_samples"],
+                           "contextcite_budgets": P["attribution"]["contextcite_budgets"]})
         fid = fidelity.run(engine)
         fid.to_csv(R / "fidelity_raw.csv", index=False)
         fs = fidelity.summarise(fid)
