@@ -1,0 +1,346 @@
+schema: '2.0'
+stages:
+  experiments:
+    cmd: python -m ragattr.run_all
+    deps:
+    - path: data/corpus/faq.jsonl
+      hash: md5
+      md5: d08763643b4cfb24d96a12e7121ae929
+      size: 27253
+      isexec: true
+    - path: data/questions/out_of_scope.jsonl
+      hash: md5
+      md5: 57a65a69feac242b466680b867ffe398
+      size: 1155
+      isexec: true
+    - path: data/questions/questions.jsonl
+      hash: md5
+      md5: af10d106fef184ee817cd8387d1a6b8b
+      size: 11598
+      isexec: true
+    - path: src/ragattr
+      hash: md5
+      md5: 81ea1ff8b8504544fe54ddc963f1d28e.dir
+      size: 291933
+      nfiles: 81
+    params:
+      params.yaml:
+        attribution:
+          utility: sim_ref
+          mc_permutations:
+          - 1
+          - 2
+          - 4
+          - 8
+          - 16
+          - 32
+          kernel_budgets:
+          - 8
+          - 16
+          - 32
+          - 64
+          - 128
+          repeats: 5
+          tmc_tolerance: 0.05
+          beta:
+            alpha: 16
+            beta: 1
+          beta_samples:
+          - 1
+          - 2
+          - 4
+          - 8
+          contextcite_budgets:
+          - 8
+          - 16
+          - 32
+          - 64
+          - 128
+          contextcite_lasso: 0.001
+          contrib_shares:
+          - 0.1
+          - 0.2
+          - 0.3
+        detection:
+          utility: sim_full
+          correct_threshold: 0.7
+        embedding:
+          model: sentence-transformers/all-MiniLM-L6-v2
+          local_dir: models/all-MiniLM-L6-v2
+        generator:
+          min_sentence_score: 0.47
+          relative_margin: 0.1
+          blend_floor: 0.3
+          max_sentences: 2
+          dedup_threshold: 0.93
+          cite_top: 3
+        retrieval:
+          k: 8
+          k_fidelity:
+          - 4
+          - 6
+          - 8
+        seed: 42
+    outs:
+    - path: reports/figures
+      hash: md5
+      md5: d7cc008e92a13f8f98eda2076215206d.dir
+      size: 811924
+      nfiles: 9
+    - path: reports/results/attributions.json
+      hash: md5
+      md5: 6af3e7038be84dac6524165644991064
+      size: 411361
+      isexec: true
+    - path: reports/results/citations_summary.json
+      hash: md5
+      md5: fe7f044d25402f8a44352f2fd4e8afb6
+      size: 2246
+      isexec: true
+    - path: reports/results/detection_summary.json
+      hash: md5
+      md5: 649fa6d10bfbd0e28cd57c29206816c6
+      size: 6017
+      isexec: true
+    - path: reports/results/fidelity_raw.csv
+      hash: md5
+      md5: c7ff4c4f7766a2d528fac223f27a5f6d
+      size: 1566921
+      isexec: true
+    - path: reports/results/fidelity_summary.csv
+      hash: md5
+      md5: 704895857d83ccecad00b91bf82ef3fc
+      size: 6886
+      isexec: true
+  synergy:
+    cmd: python -m ragattr.experiments.synergy
+    deps:
+    - path: data/corpus/faq.jsonl
+      hash: md5
+      md5: d08763643b4cfb24d96a12e7121ae929
+      size: 27253
+      isexec: true
+    - path: data/synergy/synergy.jsonl
+      hash: md5
+      md5: 59824198f2a10f14cba33c0ab8fc0078
+      size: 9022
+      isexec: true
+    - path: src/ragattr/attribution
+      hash: md5
+      md5: d4ef010e146f5e1b68596c2ac71e7a31.dir
+      size: 50619
+      nfiles: 26
+    - path: src/ragattr/experiments/synergy.py
+      hash: md5
+      md5: 03219cff788fee98f96a4f28d9271b75
+      size: 11662
+      isexec: true
+    params:
+      params.yaml:
+        attribution:
+          utility: sim_ref
+          mc_permutations:
+          - 1
+          - 2
+          - 4
+          - 8
+          - 16
+          - 32
+          kernel_budgets:
+          - 8
+          - 16
+          - 32
+          - 64
+          - 128
+          repeats: 5
+          tmc_tolerance: 0.05
+          beta:
+            alpha: 16
+            beta: 1
+          beta_samples:
+          - 1
+          - 2
+          - 4
+          - 8
+          contextcite_budgets:
+          - 8
+          - 16
+          - 32
+          - 64
+          - 128
+          contextcite_lasso: 0.001
+          contrib_shares:
+          - 0.1
+          - 0.2
+          - 0.3
+        llm:
+          model: openai/gpt-oss-20b
+          max_tokens: 600
+          reasoning_effort: low
+          max_k: 5
+          workers: 4
+          match_threshold: 0.75
+          utility: f1_full
+          alert_threshold: 0.86
+          calib_k: 4
+    outs:
+    - path: reports/results/synergy.csv
+      hash: md5
+      md5: 0b81f94ae22e796b18016ced96244e9d
+      size: 200469
+      isexec: true
+    - path: reports/results/synergy_summary.json
+      hash: md5
+      md5: 2dd7d6a1a4bb0a23a1f69c1cf8b95d8a
+      size: 4929
+      isexec: true
+  logprob:
+    cmd: python -m ragattr.experiments.logprob
+    deps:
+    - path: data/corpus/faq.jsonl
+      hash: md5
+      md5: d08763643b4cfb24d96a12e7121ae929
+      size: 27253
+      isexec: true
+    - path: data/questions/questions.jsonl
+      hash: md5
+      md5: af10d106fef184ee817cd8387d1a6b8b
+      size: 11598
+      isexec: true
+    - path: src/ragattr/attribution
+      hash: md5
+      md5: d4ef010e146f5e1b68596c2ac71e7a31.dir
+      size: 50619
+      nfiles: 26
+    - path: src/ragattr/experiments/logprob.py
+      hash: md5
+      md5: e7915204224b9b5abfe5bd551b827f1c
+      size: 9711
+      isexec: true
+    params:
+      params.yaml:
+        attribution:
+          utility: sim_ref
+          mc_permutations:
+          - 1
+          - 2
+          - 4
+          - 8
+          - 16
+          - 32
+          kernel_budgets:
+          - 8
+          - 16
+          - 32
+          - 64
+          - 128
+          repeats: 5
+          tmc_tolerance: 0.05
+          beta:
+            alpha: 16
+            beta: 1
+          beta_samples:
+          - 1
+          - 2
+          - 4
+          - 8
+          contextcite_budgets:
+          - 8
+          - 16
+          - 32
+          - 64
+          - 128
+          contextcite_lasso: 0.001
+          contrib_shares:
+          - 0.1
+          - 0.2
+          - 0.3
+    outs:
+    - path: reports/results/logprob_fidelity_summary.csv
+      hash: md5
+      md5: 97f966739dbafb3f6dd61d3065dd1273
+      size: 484
+      isexec: true
+    - path: reports/results/logprob_summary.json
+      hash: md5
+      md5: 3d909c77668f322456648a9efe9e4785
+      size: 2282
+      isexec: true
+  logprob_production:
+    cmd: python -m ragattr.experiments.logprob_production
+    deps:
+    - path: data/corpus/faq.jsonl
+      hash: md5
+      md5: d08763643b4cfb24d96a12e7121ae929
+      size: 27253
+      isexec: true
+    - path: data/questions/questions.jsonl
+      hash: md5
+      md5: af10d106fef184ee817cd8387d1a6b8b
+      size: 11598
+      isexec: true
+    - path: src/ragattr/attribution
+      hash: md5
+      md5: d4ef010e146f5e1b68596c2ac71e7a31.dir
+      size: 50619
+      nfiles: 26
+    - path: src/ragattr/experiments/logprob.py
+      hash: md5
+      md5: e7915204224b9b5abfe5bd551b827f1c
+      size: 9711
+      isexec: true
+    - path: src/ragattr/experiments/logprob_production.py
+      hash: md5
+      md5: facb7333da7a09e643d4e80e8a62f9f9
+      size: 6785
+      isexec: true
+    outs:
+    - path: reports/results/logprob_production.json
+      hash: md5
+      md5: 61126bb176826cae982d718953d6671e
+      size: 58753
+      isexec: true
+    - path: reports/results/logprob_production_summary.json
+      hash: md5
+      md5: 51f5ce308bc1bf00743ffe94a48decbf
+      size: 1183
+      isexec: true
+  self_scoring:
+    cmd: python -m ragattr.experiments.self_scoring
+    deps:
+    - path: data/corpus/faq.jsonl
+      hash: md5
+      md5: d08763643b4cfb24d96a12e7121ae929
+      size: 27253
+      isexec: true
+    - path: data/questions/questions.jsonl
+      hash: md5
+      md5: af10d106fef184ee817cd8387d1a6b8b
+      size: 11598
+      isexec: true
+    - path: src/ragattr/experiments/logprob.py
+      hash: md5
+      md5: e7915204224b9b5abfe5bd551b827f1c
+      size: 9711
+      isexec: true
+    - path: src/ragattr/experiments/self_scoring.py
+      hash: md5
+      md5: 58fa0d99c4a28ba0dc45000a25229518
+      size: 7620
+      isexec: true
+    - path: src/ragattr/llm.py
+      hash: md5
+      md5: 3a2d520e555bb440c5dab97ea16f9789
+      size: 9653
+      isexec: true
+    outs:
+    - path: reports/results/self_scoring.csv
+      hash: md5
+      md5: cc528313fab348bfa328da4d362344b5
+      size: 33407
+      isexec: true
+    - path: reports/results/self_scoring_summary.json
+      hash: md5
+      md5: 44effd5c432b673868822a820cf24339
+      size: 2151
+      isexec: true
