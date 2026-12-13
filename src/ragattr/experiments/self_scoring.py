@@ -139,6 +139,11 @@ def main():
     tg = df["top_is_gold"].dropna()
     res["citations"] = {"top_passage_is_gold": round(float(tg.astype(bool).mean()), 3), "n": int(len(tg))}
     (R / "self_scoring_summary.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    prod_f, calib_f = R / "logprob_production_summary.json", R / "llm_calibration.json"
+    if prod_f.exists() and calib_f.exists():   # the comparison figure needs experiment 6 and the Groq calibration
+        from ..figures import fig_probability
+        fig_probability(json.loads(prod_f.read_text()), json.loads(calib_f.read_text()), res,
+                        config.FIGURES / "fig10_probability.png")
     mlflow.set_tracking_uri(f"sqlite:///{config.ROOT / 'mlflow.db'}")
     mlflow.set_experiment("rag-source-attribution")
     with mlflow.start_run(run_name="exp7_self_scoring"):

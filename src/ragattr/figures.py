@@ -240,3 +240,56 @@ def make_all():
 
 if __name__ == "__main__":
     make_all()
+
+
+def fig_synergy_strict(summary: dict, out):
+    """Synergy case, the 14 true synergies: balance between A and B with word overlap vs correctness."""
+    _style()
+    names = ["exact", "monte_carlo", "tmc", "kernel_shap", "context_cite", "beta_shapley", "loo"]
+    labels = ["Exact Shapley", "Monte Carlo (2)", "TMC (2)", "KernelSHAP (8)", "ContextCite (8)",
+              "Beta Shapley (16, 1)", "Leave One Out"]
+    bal = summary["strict_synergy"]["balance"]
+    f1 = [bal["f1_ref"][n] for n in names]
+    km = [bal["key_match"][n] for n in names]
+    fig, ax = plt.subplots(figsize=(6.4, 3.0))
+    y = np.arange(len(names))
+    ax.barh(y - 0.17, f1, height=0.32, color=MUTED, label="word overlap (F1)")
+    ax.barh(y + 0.17, km, height=0.32, color=TEAL, label="correctness (right value or not)")
+    for i in range(len(names)):
+        ax.text(f1[i] + 0.01, i - 0.17, f"{f1[i]:.2f}", va="center", fontsize=7.5, color=MUTED)
+        ax.text(km[i] + 0.01, i + 0.17, f"{km[i]:.2f}", va="center", fontsize=7.5, color=INK)
+    ax.set_yticks(y, labels)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1.08)
+    ax.set_xlabel(f"balance between A and B (1 = equal split), {summary['strict_synergy']['n']} true synergies")
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="upper left", bbox_to_anchor=(0, 1.16), fontsize=7.5, ncol=2)
+    fig.savefig(out)
+    plt.close(fig)
+
+
+def fig_probability(prod: dict, calib: dict, selfs: dict, out):
+    """The alert without a reference answer: share of unsupported replies caught and false alarms, four setups."""
+    _style()
+    a_sim, a_lp = prod["alert"]["total_sim"]["test"], prod["alert"]["total_logprob"]["test"]
+    rows = [("Lab generator\nsimilarity", 1 - a_sim["fn_rate"], a_sim["fp_rate"]),
+            ("Lab generator\nprobability (Qwen)", 1 - a_lp["fn_rate"], a_lp["fp_rate"]),
+            ("Groq LLM\nword overlap", calib["test"]["caught_not_backed"], calib["test"]["false_alarm_on_backed"]),
+            ("Qwen writes and scores\nprobability", selfs["total_logprob"]["test"]["caught_not_backed"],
+             selfs["total_logprob"]["test"]["false_alarm_on_backed"])]
+    fig, ax = plt.subplots(figsize=(6.4, 3.0))
+    x = np.arange(len(rows))
+    caught = [r[1] for r in rows]
+    fa = [r[2] for r in rows]
+    ax.bar(x - 0.19, caught, width=0.36, color=TEAL, label="unsupported replies caught")
+    ax.bar(x + 0.19, fa, width=0.36, color=ORANGE, label="false alarms on supported replies")
+    for i in range(len(rows)):
+        ax.text(i - 0.19, caught[i] + 0.02, f"{caught[i]:.0%}", ha="center", fontsize=7.5, color=INK)
+        ax.text(i + 0.19, fa[i] + 0.02, f"{fa[i]:.0%}", ha="center", fontsize=7.5, color=INK)
+    ax.set_xticks(x, [r[0] for r in rows], fontsize=7.8)
+    ax.set_ylim(0, 1.12)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    ax.grid(axis="x", visible=False)
+    ax.legend(loc="upper left", bbox_to_anchor=(0, 1.16), fontsize=7.5, ncol=2)
+    fig.savefig(out)
+    plt.close(fig)

@@ -203,8 +203,9 @@ def main():
             mlflow.log_metrics({f"interaction.{u}.{a}": b for a, b in vals.items()})
         mlflow.log_artifact(str(R / "synergy_summary.json"))
 
-    from ..figures import fig_synergy
+    from ..figures import fig_synergy, fig_synergy_strict
     fig_synergy(summ, config.FIGURES / "fig8_synergy.png")
+    fig_synergy_strict(summ, config.FIGURES / "fig9_synergy_strict.png")
     print(json.dumps(summ, indent=2))
 
 

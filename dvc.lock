@@ -20,8 +20,8 @@ stages:
       isexec: true
     - path: src/ragattr
       hash: md5
-      md5: 81ea1ff8b8504544fe54ddc963f1d28e.dir
-      size: 291933
+      md5: 820161bebd50e6cb2274689ed1c5b82a.dir
+      size: 295417
       nfiles: 81
     params:
       params.yaml:
@@ -84,9 +84,9 @@ stages:
     outs:
     - path: reports/figures
       hash: md5
-      md5: d7cc008e92a13f8f98eda2076215206d.dir
-      size: 811924
-      nfiles: 9
+      md5: 3f2a736d9324bba5bd06d9a45b294c64.dir
+      size: 913696
+      nfiles: 11
     - path: reports/results/attributions.json
       hash: md5
       md5: 6af3e7038be84dac6524165644991064
@@ -132,8 +132,8 @@ stages:
       nfiles: 26
     - path: src/ragattr/experiments/synergy.py
       hash: md5
-      md5: 03219cff788fee98f96a4f28d9271b75
-      size: 11662
+      md5: 3197e52928609b0d634ab621a2d087a7
+      size: 11755
       isexec: true
     params:
       params.yaml:
@@ -325,8 +325,8 @@ stages:
       isexec: true
     - path: src/ragattr/experiments/self_scoring.py
       hash: md5
-      md5: 58fa0d99c4a28ba0dc45000a25229518
-      size: 7620
+      md5: 64c61c8cf09da5fe9a5eb32b45ebcf51
+      size: 8029
       isexec: true
     - path: src/ragattr/llm.py
       hash: md5
