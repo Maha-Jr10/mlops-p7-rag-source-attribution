@@ -55,6 +55,8 @@ uvicorn app.server:app
 # open http://localhost:8000
 ```
 
+On Windows, double-click `start_demo.bat`: it starts the server from `.venv` and opens the browser.
+
 **Source check** (`/`): ask any question or pick one of the six demo cases. The page shows the verdict
 (supported, outdated source, not supported), the answer with the number of the page each sentence comes from, the
 source support score `v(N) - v(empty)` against the alert line, and a bar chart of each page's Shapley share. Method
